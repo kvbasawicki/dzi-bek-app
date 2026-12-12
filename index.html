@@ -199,7 +199,7 @@ main{max-width:760px;margin:0 auto;padding:18px max(4vw,14px) 110px}
 .drawer .foot{margin-top:6px;border-top:1px solid var(--line);padding:10px 12px 4px;color:var(--mut);font-size:13px}
 </style>
 <div class="drawer" id="drawer"><div class="bg" data-a="menuClose"></div><aside role="dialog" aria-label="Menu">
-<button class="mi" id="miWiz" data-a="wizard">+ Dodaj placówkę</button><button class="mi" data-a="tab" data-v="obe">Historia obecności</button><button class="mi" id="miLok" data-a="tab" data-v="lok">Placówki</button><button class="mi" id="miOrg" data-a="tab" data-v="org">Firmy</button><button class="mi" data-a="settings">Ustawienia</button><button class="mi" data-a="dev">Developer Tools</button>
+<button class="mi" id="miWiz" data-a="wizard">+ Dodaj placówkę</button><button class="mi" data-a="tab" data-v="obe">Historia obecności</button><button class="mi" id="miLok" data-a="tab" data-v="lok">Placówki</button><button class="mi" id="miOrg" data-a="tab" data-v="org">Firmy</button><button class="mi" data-a="settings">Ustawienia</button><button class="mi" id="miDev" data-a="dev" hidden>Developer Tools</button>
 <div class="foot">Dzióbek Pracka <b id="ver"></b><br>Build <b id="build"></b><br><span id="syncLbl"></span></div></aside></div>
 <div class="studs" aria-hidden="true"></div>
 
@@ -961,7 +961,7 @@ document.addEventListener('change',e=>{
   else if(t.dataset.a==='moveKid'){const k=S.kids[t.dataset.k];put('kids',{...k,gid:t.value||null})}
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
-const VERSION='1.1';const BUILD=15;
+const VERSION='1.1';const BUILD=16;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
@@ -976,8 +976,10 @@ function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.a
 }
 (function(){const sp=$('#sp');if(!sp)return;const done=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),500)};sp.onclick=done;setTimeout(done,1800)})();
 $('#build').textContent=BUILD;$('#ver').textContent='v'+VERSION;
-function menu(o){if(o){updSyncLbl();const r=$('#burger').getBoundingClientRect();const a=$('#drawer aside');a.style.top=(r.bottom+10)+'px';a.style.right=(innerWidth-r.right)+'px'}$('#drawer').classList.toggle('open',o);$('#burger').setAttribute('aria-expanded',o)}
+let devTaps=0,devT=0;
+function menu(o){if(!o){devTaps=0;$('#miDev').hidden=true}if(o){updSyncLbl();const r=$('#burger').getBoundingClientRect();const a=$('#drawer aside');a.style.top=(r.bottom+10)+'px';a.style.right=(innerWidth-r.right)+'px'}$('#drawer').classList.toggle('open',o);$('#burger').setAttribute('aria-expanded',o)}
 $('#burger').addEventListener('click',()=>menu(!$('#drawer').classList.contains('open')));
+$('#drawer aside').addEventListener('click',e=>{if(e.target.closest('.mi'))return;const n=Date.now();devTaps=n-devT<1500?devTaps+1:1;devT=n;if(devTaps>=5&&$('#miDev').hidden){$('#miDev').hidden=false;if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();menu(false)}});
 
 const setSync=t=>$('#sync').textContent=t;
