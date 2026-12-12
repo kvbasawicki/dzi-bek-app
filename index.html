@@ -180,6 +180,22 @@ html[data-skin=dark] .seg button[aria-selected=true],html[data-skin=dark] .chip.
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;flex-wrap:wrap}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--acc)}.chk b{font-weight:700}.chk small{color:var(--mut);font-size:12px}
 .day.sel i span{color:inherit!important}
 .chip{cursor:pointer}
+.hrt{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));z-index:15;width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:#e0559a;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.18);transition:transform .12s}
+html[data-skin=dark] .hrt{color:#ff7fb6;box-shadow:0 8px 20px rgba(0,0,0,.5)}.hrt:active{transform:scale(.9)}
+.pf{position:fixed;right:max(22px,env(safe-area-inset-right));top:50%;z-index:60;pointer-events:none;font:800 46px/1 Grandstander,"Baloo 2",sans-serif;color:#ff5fa2;text-shadow:0 4px 18px rgba(0,0,0,.25);white-space:nowrap;animation:pf 2s ease-out both}
+html[data-skin=dark] .pf{color:#ff8cc0}
+@keyframes pf{0%{opacity:0;transform:translateY(45vh)}35%{opacity:1;transform:translateY(-50%)}70%{opacity:1;transform:translateY(-50%)}100%{opacity:0;transform:translateY(calc(-50% - 24px))}}
+@media (prefers-reduced-motion:reduce){.pf{animation:pfr 2s linear both}@keyframes pfr{0%,100%{opacity:0}15%,80%{opacity:1}}}
+.hb{position:fixed;z-index:60;font-style:normal;font-size:22px;pointer-events:none;transform:translate(-50%,-50%);animation:hb 1.2s ease-out both}
+@keyframes hb{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2)}}
+.hov{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:rgba(40,16,110,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hcard{display:grid;justify-items:center;gap:6px;padding:28px 34px;border-radius:24px;background:linear-gradient(180deg,#8f73f7,#5e36de);color:#fff;text-align:center;box-shadow:0 20px 60px rgba(30,10,90,.5)}
+.hcard b{font:800 26px/1.1 Grandstander,"Baloo 2",sans-serif}.hcard p{margin:0;font-size:17px;opacity:.95}
+.hbig{font-size:64px;line-height:1}
+.hov.on .hcard{animation:hpop .6s cubic-bezier(.2,.9,.3,1.3) both}.hov.on .hbig{animation:hbeat 1.2s ease-in-out .4s 2}
+@keyframes hpop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes hbeat{0%,100%{transform:scale(1)}30%{transform:scale(1.18)}60%{transform:scale(.96)}}
+.hme{font-family:ui-monospace,monospace;font-size:14px}
 </style>
 </head>
 <body>
@@ -378,7 +394,7 @@ html[data-skin=dark] .lcard.on,html[data-skin=dark] .dsec[aria-expanded=true],ht
 .toast.on{opacity:1}
 </style>
 <div class="ov" id="ov"><form class="dlg" id="dlg"></form></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast"></div><button class="hrt" id="hrt" hidden aria-label="Wyślij serduszko"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2 0 3.6 1.1 4.3 2.6h2c.7-1.5 2.3-2.6 4.3-2.6 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg></button><div class="hov" id="hov" hidden><div class="hcard"><div class="hbig">💜</div><b id="hovN"></b><p id="hovM"></p></div></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -391,7 +407,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1
 const dow=s=>{const [y,m,d]=s.split('-').map(Number);return (new Date(y,m-1,d).getDay()+6)%7+1};
 const fmtD=s=>{const [y,m,d]=s.split('-');return SD[dow(s)-1]+' '+d+'.'+m+'.'+y};
 const byName=(a,b)=>(a.name||'').localeCompare(b.name||'','pl');
-const S={locations:{},groups:{},kids:{},sessions:{},settings:{},orgs:{}};
+const S={locations:{},groups:{},kids:{},sessions:{},settings:{},orgs:{},hearts:{}};
 const MAILDEF={mailTo:'',mailFrom:'',mailSubject:'Obecność {grupa} – {lokalizacja} – {data}',mailBody:'Dzień dobry,\n\nprzesyłam listę obecności z zajęć Edukido.\nGrupa: {grupa} ({godziny})\nMiejsce: {lokalizacja}, {szkola}\nData: {data}\nTemat: {temat}'};
 const TD={p1:'Placówka',pN:'Placówki',pB:'placówkę',pD:'placówki',f1:'Firma',fN:'Firmy',fB:'firmę',fD:'firmy'};
 const TM=()=>{const t={...TD},u=(S.settings.app&&S.settings.app.terms)||{};for(const k in TD)if((u[k]||'').trim())t[k]=u[k].trim();return t};
@@ -680,6 +696,25 @@ function orgForm(O){const acts=allActs(),map=actMap();
    o=>{const id=O?.id||uid();put('orgs',{...(O||{}),id,name:(o.name||'').trim()||O?.name||tm.f1,color:OCOL.includes(o.color)?o.color:(O?.color||OCOL[0]),mailTo:(o.mailTo||'').trim()});
      setActMap(m=>{for(const a of acts){const on=!!o['a_'+a.k];if(on)m[a.k]=id;else if(m[a.k]===id)m[a.k]=''}});toast('Zapisano')},
    'Usuń '+tm.fB,O&&(()=>ask('Usunąć '+tm.fB+' „'+O.name+'”? Zajęcia zostaną bez '+tm.fD+'.','Usuń',()=>{setActMap(m=>{for(const k in m)if(m[k]===O.id)m[k]=''});del('orgs',O.id)})))}
+const HK='edukido-alt-heart',APP_URL='https://kvbasawicki.github.io/dzi-bek-app/';
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')};
+const hcfg=()=>{let h={};try{h=JSON.parse(localStorage.getItem(HK)||'{}')}catch(e){}if(!h.dev||!h.me){h={dev:h.dev||rnd(10),me:h.me||'dziobek-'+rnd(14),name:h.name||'',to:h.to||'',seen:h.seen||Date.now()};hsave(h)}return h};
+function hsave(h){try{localStorage.setItem(HK,JSON.stringify(h))}catch(e){}}
+const TOPIC=/^[-_A-Za-z0-9]{6,64}$/;
+const HMSG=['Myślę o Tobie 💜','Kocham Cię 💜','Bark Bark 💜'];
+function hrtBtn(){const b=$('#hrt');if(b)b.hidden=!TOPIC.test(hcfg().to||'')}
+let hBusy=0;
+async function sendHeart(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw kanał w Ustawieniach');return}if(Date.now()-hBusy<3000)return;hBusy=Date.now();
+  const msg=HMSG[Math.floor(Math.random()*HMSG.length)],nm=(h.name||'').trim();plusFire();
+  put('hearts',{id:uid(),from:h.dev,name:nm,msg,t:Date.now()});
+  for(const x of Object.values(S.hearts))if(x.t<Date.now()-3*864e5)del('hearts',x.id);
+  try{const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:h.to,title:'💜 '+(nm||'Serduszko'),message:msg,tags:['purple_heart'],priority:4,icon:APP_URL+'icon-192.png'})});
+    if(!r.ok)throw 0}catch(e){toast('Nie udało się wysłać powiadomienia')}}
+function plusFire(){const e=document.createElement('div');e.className='pf';e.textContent='+❤️‍🔥';document.body.appendChild(e);setTimeout(()=>e.remove(),2100)}
+function burst(){const b=$('#hrt');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=b.getBoundingClientRect();
+  for(let i=0;i<7;i++){const e=document.createElement('i');e.className='hb';e.textContent='💜';e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top+r.height/2)+'px';e.style.setProperty('--dx',(Math.random()*120-60)+'px');e.style.setProperty('--dy',(-60-Math.random()*90)+'px');e.style.animationDelay=(i*40)+'ms';document.body.appendChild(e);setTimeout(()=>e.remove(),1400)}}
+function checkHearts(){const h=hcfg(),inc=Object.values(S.hearts).filter(x=>x&&x.from!==h.dev&&x.t>(h.seen||0)&&x.t>Date.now()-864e5).sort((a,b)=>b.t-a.t);if(!inc.length)return;
+  h.seen=inc[0].t;hsave(h);$('#hovN').textContent=inc[0].name||'Serduszko';$('#hovM').textContent=inc[0].msg||'';const o=$('#hov');o.hidden=false;o.classList.remove('on');void o.offsetWidth;o.classList.add('on');clearTimeout(checkHearts.t);checkHearts.t=setTimeout(()=>o.hidden=true,4500)}
 let onSave=null;
 function fieldsHtml(fields){return fields.map(f=>f.t==='html'?f.v:f.t==='colors'?`<div class="f"><span>${esc(f.l)}</span><div class="sws">${OCOL.map(c=>`<label class="sw" style="--c:${c}"><input type="radio" name="${f.k}" value="${c}"${c===f.v?' checked':''} aria-label="Kolor ${c}"><i></i></label>`).join('')}</div></div>`:f.t==='checks'?`<div class="f"><span>${esc(f.l)}</span>${f.o.length?f.o.map(([v,t,on,note])=>`<label class="chk"><input type="checkbox" name="${esc(f.k+v)}"${on?' checked':''}><b>${esc(t)}</b>${note?`<small>${esc(note)}</small>`:''}</label>`).join(''):'<p class="sub">Brak rodzajów zajęć.</p>'}</div>`:f.t==='sec'?`<details class="fsec"${f.open?' open':''}><summary><span>${esc(f.l)}</span>${f.s?`<small>${esc(f.s)}</small>`:''}</summary><div class="fsb">${f.hint?`<p class="sub">${esc(f.hint)}</p>`:''}${fieldsHtml(f.f)}</div></details>`:f.t==='toggle'?`<label class="tg"><span>${esc(f.l)}</span><input type="checkbox" role="switch" name="${f.k}"${f.v?' checked':''}><i></i></label>`:f.t==='map'?mapHtml(f):f.t==='days'?daysHtml(f.v):f.t==='head'?`<h3 class="fh">${esc(f.l)}</h3>${f.hint?`<p class="sub" style="margin-top:-6px">${esc(f.hint)}</p>`:''}`:f.t==='link'?`<div class="f"><span>${esc(f.l)}</span><a class="btn g" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(f.href)}" target="_blank" rel="noopener">${esc(f.v)}</a>${f.hint?`<small class="meta">${esc(f.hint)}</small>`:''}</div>`:`<label class="f"${f.hid?' hidden':''}><span>${esc(f.l)}</span>${f.t==='select'?`<select name="${f.k}">${f.o.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(f.v)?' selected':''}>${esc(t)}</option>`).join('')}</select>`:f.t==='area'?`<textarea name="${f.k}">${esc(f.v||'')}</textarea>`:`<input name="${f.k}" type="${f.t||'text'}" value="${esc(f.v||'')}"${f.r?' required':''}>`}</label>`).join('')}
 function form(title,fields,save,delLabel,onDel){
@@ -775,7 +810,7 @@ const b64u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function keyFrom(pass,salt,it){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it||ENC_IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function encJson(obj,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await keyFrom(pass,salt);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj))));return {v:1,alg:'AES-256-GCM/PBKDF2-SHA256',it:ENC_IT,salt:u8b64(salt),iv:u8b64(iv),data:u8b64(ct)}}
 async function decJson(e,pass){const k=await keyFrom(pass,b64u8(e.salt),e.it);let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u8(e.iv)},k,b64u8(e.data))}catch(x){throw new Error('Złe hasło szyfrowania.')}return JSON.parse(new TextDecoder().decode(pt))}
-const COLS=['locations','groups','kids','sessions','settings','orgs'];
+const COLS=['locations','groups','kids','sessions','settings','orgs','hearts'];
 function devDlg(){const d=devCfg();
   const tm=TM(),tf=(k,l)=>`<label class="f"><span>${l}</span><input name="t_${k}" value="${esc(tm[k])}" placeholder="${esc(TD[k])}"></label>`;
   $('#dlg').innerHTML=`<h2>Developer Tools</h2><p class="sub">v${VERSION} · build ${BUILD}</p>
@@ -828,7 +863,7 @@ async function syncNow(quiet,d0,retry){const d=d0||devCfg(),out=quiet?null:$('#d
       for(const id of Object.keys(rd[c]||{}))if(!S[c][id])dirty=true;
     }
     for(const k of Object.keys(TOMB))if(!(rt[k]>=TOMB[k]))dirty=true;
-    if(inN||delN){saveLocal();render()}
+    if(inN||delN){saveLocal();render();checkHearts()}
     if(dirty){
       const data={};for(const c of COLS)data[c]=S[c];
       const body=JSON.stringify({app:'edukido-alt',build:BUILD,synced:new Date().toISOString(),enc:await encJson({data,tomb:TOMB},d.pass)});
@@ -893,7 +928,9 @@ const getSkin=()=>document.documentElement.dataset.skin||'dark';
 const setForm=()=>{const c=cfg();form('Ustawienia',[{t:'sec',l:'Wygląd',s:getSkin()==='dark'?'ciemny':'jasny',f:[{k:'skin',l:'Ciemny motyw',t:'toggle',v:getSkin()==='dark'}]},
   {t:'sec',l:'Mapa',s:c.map?c.region:'wyłączona',f:[{k:'map',l:'Wybór lokalizacji z mapy',t:'select',o:[['1','Włączony'],['0','Wyłączony']],v:c.map?'1':'0'},{k:'region',l:'Nazwa punktu startowego mapy',v:c.region},{k:'center',l:'Współrzędne punktu startowego',v:c.center}]},
   {t:'sec',l:'Personalizacja maila',s:c.mailTo||'brak adresata',hint:'Pod treścią automatycznie dołączana jest lista obecności. Możesz użyć: {firma} {grupa} {lokalizacja} {szkola} {adres} {data} {dzien} {godziny} {temat}. Adresata możesz też ustawić osobno dla '+TM().fD+' (menu → '+TM().fN+').',f:[
-  {k:'mailTo',l:'Do (adresy, oddzielone przecinkiem)',v:c.mailTo},{k:'mailFrom',l:'Od (podpis pod mailem)',v:c.mailFrom},{k:'mailSubject',l:'Temat maila',v:c.mailSubject},{k:'mailBody',l:'Treść (przed listą obecności)',t:'area',v:c.mailBody}]}],o=>{applySkin(o.skin?'dark':'white');if(o.center.trim()&&!parseGeo(o.center)){toast('Nie rozpoznano współrzędnych');return}put('settings',{...(S.settings.app||{}),id:'app',map:o.map==='1',region:o.region.trim(),center:o.center.trim(),mailTo:o.mailTo.trim(),mailFrom:o.mailFrom.trim(),mailSubject:o.mailSubject,mailBody:o.mailBody});toast('Zapisano ustawienia')})};
+  {k:'mailTo',l:'Do (adresy, oddzielone przecinkiem)',v:c.mailTo},{k:'mailFrom',l:'Od (podpis pod mailem)',v:c.mailFrom},{k:'mailSubject',l:'Temat maila',v:c.mailSubject},{k:'mailBody',l:'Treść (przed listą obecności)',t:'area',v:c.mailBody}]},
+  (()=>{const h=hcfg();return {t:'sec',l:'Serduszka 💜',s:TOPIC.test(h.to||'')?'włączone':'na tym telefonie',hint:'Ustawienia tylko tego telefonu. Powiadomienia przez darmową aplikację ntfy.',f:[{k:'hName',l:'Mój podpis (np. Kuba)',v:h.name},{k:'hTo',l:'Wysyłaj do kanału (kanał drugiej osoby)',v:h.to},
+    {t:'html',v:`<div class="f"><span>Mój kanał – wpisz go w aplikacji ntfy (Subskrybuj)</span><div class="mrow"><b class="hme">${esc(h.me)}</b><button type="button" class="btn s g" data-a="cpTopic">Kopiuj</button></div></div>`}]}})()],o=>{{const h=hcfg();h.name=(o.hName||'').trim();h.to=(o.hTo||'').trim().replace(/^https?:\/\/ntfy\.sh\//,'');hsave(h);hrtBtn()}applySkin(o.skin?'dark':'white');if(o.center.trim()&&!parseGeo(o.center)){toast('Nie rozpoznano współrzędnych');return}put('settings',{...(S.settings.app||{}),id:'app',map:o.map==='1',region:o.region.trim(),center:o.center.trim(),mailTo:o.mailTo.trim(),mailFrom:o.mailFrom.trim(),mailSubject:o.mailSubject,mailBody:o.mailBody});toast('Zapisano ustawienia')})};
 const grpForm=(lid,G,preset)=>form(G?'Edytuj zajęcia':preset?'Nowa grupa – '+preset:'Nowe zajęcia',[{k:'name',l:'Rodzaj zajęć (np. Lego, Kino)',v:G&&!AUTO.test(G.name||'')?G.name:(preset||'')},...orgField(G?G.name:(preset||'')),{t:'days',v:G?slots(G):[]}],
   o=>{const sl=readDays(o);if(!sl.length){toast('Zaznacz co najmniej jeden dzień');return}put('groups',{id:G?.id||uid(),lid,ord:G?.ord||Date.now(),name:(o.name||'').trim(),slots:sl,day:sl[0].day,start:sl[0].start,end:sl[0].end});setActOrg(o.name,o.oid,o.onew)},'Usuń zajęcia',G&&(()=>ask('Usunąć zajęcia „'+gLabel(G)+'”? Dzieci zostaną nieprzypisane.','Usuń',()=>{for(const k of gKids(G.id))put('kids',{...k,gid:null});del('groups',G.id)})));
 
@@ -959,6 +996,7 @@ document.addEventListener('click',e=>{
       o=>put('kids',{...k,name:o.name.trim()||k.name,gid:o.gid||null}),'Usuń dziecko',()=>ask('Usunąć '+k.name+' z listy?','Usuń',()=>del('kids',k.id)))}
   else if(a==='lokTab'){ui.lokTab=b.dataset.v;render()}
   else if(a==='addOrg')orgForm();
+  else if(a==='cpTopic'){navigator.clipboard.writeText(hcfg().me).then(()=>toast('Skopiowano'),()=>toast('Zaznacz i skopiuj ręcznie'))}
   else if(a==='editOrg')orgForm(S.orgs[b.dataset.o]);
   else if(a==='assignAct'){const k=b.dataset.k,n=(allActs().find(x=>x.k===k)||{}).n||'';const tm=TM();form('Przypisz: '+n,[{k:'oid',l:'W ramach ('+lc(tm.f1)+')',t:'select',o:[...orgsL().map(o=>[o.id,o.name]),['+','+ dodaj '+tm.fB+'…']],v:orgsL()[0]?.id||'+'},{k:'onew',l:'Nazwa ('+lc(tm.f1)+')',v:'',hid:orgsL().length>0}],o=>{let oid=o.oid;if(oid==='+')oid=(o.onew||'').trim()?newOrg(o.onew):'';if(oid)setActMap(m=>{m[k]=oid})})}
   else if(a==='openSess'){ui.tab='zaj';ui.gid=b.dataset.g;ui.date=b.dataset.v;ui.extra=true;ui.rost=null;render();scrollTo(0,0)}
@@ -977,7 +1015,7 @@ document.addEventListener('change',e=>{
   else if(t.dataset.a==='moveKid'){const k=S.kids[t.dataset.k];put('kids',{...k,gid:t.value||null})}
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
-const VERSION='3.0';const BUILD=23;
+const VERSION='3.0';const BUILD=26;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
@@ -995,6 +1033,7 @@ $('#build').textContent=BUILD;$('#ver').textContent='v'+VERSION;
 let devTaps=0,devT=0;
 function menu(o){if(!o){devTaps=0;$('#miDev').hidden=true}if(o){updSyncLbl();const r=$('#burger').getBoundingClientRect();const a=$('#drawer aside');a.style.top=(r.bottom+10)+'px';a.style.right=(innerWidth-r.right)+'px'}$('#drawer').classList.toggle('open',o);$('#burger').setAttribute('aria-expanded',o)}
 $('#burger').addEventListener('click',()=>menu(!$('#drawer').classList.contains('open')));
+$('#hrt').addEventListener('click',sendHeart);$('#hov').addEventListener('click',()=>$('#hov').hidden=true);hrtBtn();setTimeout(checkHearts,2400);
 $('#drawer aside').addEventListener('click',e=>{if(e.target.closest('.mi'))return;const n=Date.now();devTaps=n-devT<1500?devTaps+1:1;devT=n;if(devTaps>=5&&$('#miDev').hidden){$('#miDev').hidden=false;if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();menu(false)}});
 
@@ -1006,7 +1045,7 @@ const fb=setTimeout(()=>{if(!db)setSync('Zapis na tym urządzeniu')},10000);
   clearTimeout(fb);
   if(!d){setSync('Zapis na tym urządzeniu');return}
   db=d;setSync('Zapis w chmurze');
-  for(const c of Object.keys(S))db.collection(c).onSnapshot(sn=>{const o={};for(const x of sn.docs){const v=x.data();o[v.id||x.id]=v}S[c]=o;render()},()=>setSync('Błąd synchronizacji'));
+  for(const c of Object.keys(S))db.collection(c).onSnapshot(sn=>{const o={};for(const x of sn.docs){const v=x.data();o[v.id||x.id]=v}S[c]=o;render();if(c==='hearts')checkHearts()},()=>setSync('Błąd synchronizacji'));
 })();
 }
 </script>
