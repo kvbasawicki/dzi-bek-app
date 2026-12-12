@@ -179,6 +179,9 @@ html[data-skin=dark] .seg button[aria-selected=true],html[data-skin=dark] .chip.
 .sw input:checked+i{box-shadow:0 0 0 2px var(--c)}.sw input:focus-visible+i{outline:3px solid var(--sea);outline-offset:2px}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;flex-wrap:wrap}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--acc)}.chk b{font-weight:700}.chk small{color:var(--mut);font-size:12px}
 .day.sel i span{color:inherit!important}
+.day i{display:flex;justify-content:center;max-width:100%;overflow:hidden;letter-spacing:0}.day i.d4{font-size:11px}.day i.d6{font-size:9px}
+.swc{position:relative}.swc i{background:conic-gradient(from 0deg,#ef4444,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7,#ef4444)}.swc input:checked+i{background:var(--c)}
+.swc input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;min-height:0}
 .chip{cursor:pointer}
 .hrt{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));z-index:15;width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:#e0559a;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.18);transition:transform .12s}
 html[data-skin=dark] .hrt{color:#ff7fb6;box-shadow:0 8px 20px rgba(0,0,0,.5)}.hrt:active{transform:scale(.9)}
@@ -409,7 +412,7 @@ const fmtD=s=>{const [y,m,d]=s.split('-');return SD[dow(s)-1]+' '+d+'.'+m+'.'+y}
 const byName=(a,b)=>(a.name||'').localeCompare(b.name||'','pl');
 const S={locations:{},groups:{},kids:{},sessions:{},settings:{},orgs:{},hearts:{}};
 const MAILDEF={mailTo:'',mailFrom:'',mailSubject:'Obecność {grupa} – {lokalizacja} – {data}',mailBody:'Dzień dobry,\n\nprzesyłam listę obecności z zajęć Edukido.\nGrupa: {grupa} ({godziny})\nMiejsce: {lokalizacja}, {szkola}\nData: {data}\nTemat: {temat}'};
-const TD={p1:'Placówka',pN:'Placówki',pB:'placówkę',pD:'placówki',f1:'Firma',fN:'Firmy',fB:'firmę',fD:'firmy'};
+const TD={p1:'Placówka',pN:'Placówki',pB:'placówkę',pD:'placówki',f1:'Pracka',fN:'Pracki',fB:'prackę',fD:'pracki'};
 const TM=()=>{const t={...TD},u=(S.settings.app&&S.settings.app.terms)||{};for(const k in TD)if((u[k]||'').trim())t[k]=u[k].trim();return t};
 const lc=x=>x?x[0].toLowerCase()+x.slice(1):x;
 const cfg=()=>({region:'PKP Piaseczno',center:'52.0668, 21.0169',map:true,...MAILDEF,...(S.settings.app||{})});
@@ -454,7 +457,8 @@ const gBase=g=>{const nm=(g.name||'').trim();return nm&&!AUTO.test(nm)?nm:''};
 const gName=g=>{if(!g)return'';const base=gBase(g);const sib=Object.values(S.groups).filter(x=>x.lid===g.lid&&gBase(x).toLowerCase()===base.toLowerCase()).sort((a,b)=>(a.ord||0)-(b.ord||0)||String(a.id).localeCompare(String(b.id)));if(sib.length<2)return base;const n=sib.findIndex(x=>x.id===g.id)+1;return base?base+' · Grupa '+n:'Grupa '+n};
 const gNum=g=>{const base=gBase(g);const sib=Object.values(S.groups).filter(x=>x.lid===g.lid&&gBase(x).toLowerCase()===base.toLowerCase()).sort((a,b)=>(a.ord||0)-(b.ord||0)||String(a.id).localeCompare(String(b.id)));return sib.length<2?0:sib.findIndex(x=>x.id===g.id)+1};
 const gLabel=g=>[(S.locations[g.lid]||{}).name,gName(g)].filter(Boolean).join(' · ');
-const OCOL=['#7a5af0','#e0803a','#1f9e89','#d64f7a','#3b82f6','#9a7348','#6b8e23','#8a8f98'];
+const OCOL=['#7a5af0','#a855f7','#d64f7a','#ef4444','#f97316','#e0803a','#eab308','#84cc16','#6b8e23','#22c55e','#1f9e89','#06b6d4','#3b82f6','#1e40af','#9a7348','#8a8f98'];
+const HEX=/^#[0-9a-f]{6}$/i;
 const actKey=n=>gBase({name:n||''}).toLowerCase();
 const actMap=()=>(S.settings.acts&&S.settings.acts.map)||{};
 const orgOf=g=>g?S.orgs[actMap()[gBase(g).toLowerCase()]]||null:null;
@@ -530,7 +534,7 @@ function vZaj(){
   const week=[0,1,2,3,4,5,6].map(i=>addDays(mon,i));
   const list=dayList(ui.date);
   if(ui.gid&&!list.find(g=>g.id===ui.gid)&&!ui.extra)ui.gid=null;
-  const strip=`<div class="cal"><button class="nav2" data-a="wk" data-v="-7" aria-label="Poprzedni tydzień">‹</button><div class="days">${week.map(d=>{const n=dayList(d).length;return `<button class="day${d===ui.date?' sel':''}${d===td?' now':''}" data-a="day" data-v="${d}"><small>${SD[dow(d)-1]}</small><b>${+d.slice(8)}</b><i>${n?dayList(d).slice(0,3).map(g=>{const o=orgOf(g);return `<span${o?` style="color:${esc(o.color)}"`:''}>•</span>`}).join(''):'&nbsp;'}</i></button>`}).join('')}</div><button class="nav2" data-a="wk" data-v="7" aria-label="Następny tydzień">›</button></div>
+  const strip=`<div class="cal"><button class="nav2" data-a="wk" data-v="-7" aria-label="Poprzedni tydzień">‹</button><div class="days">${week.map(d=>{const n=dayList(d).length;return `<button class="day${d===ui.date?' sel':''}${d===td?' now':''}" data-a="day" data-v="${d}"><small>${SD[dow(d)-1]}</small><b>${+d.slice(8)}</b><i class="${n>5?'d6':n>3?'d4':''}">${n?dayList(d).map(g=>{const o=orgOf(g);return `<span${o?` style="color:${esc(o.color)}"`:''}>•</span>`}).join(''):'&nbsp;'}</i></button>`}).join('')}</div><button class="nav2" data-a="wk" data-v="7" aria-label="Następny tydzień">›</button></div>
    <div class="row" style="justify-content:space-between;align-items:center;margin:4px 0 8px"><b>${esc(fmtD(ui.date))}</b><span class="row" style="gap:6px">${ui.date!==td?'<button class="btn s g" data-a="day" data-v="'+td+'">Dziś</button>':''}<input type="date" id="selD" value="${esc(ui.date)}" style="width:auto;min-height:36px;padding:4px 8px" aria-label="Wybierz datę"></span></div>`;
   const slotH=g=>{const l=S.locations[g.lid]||{},o=g.id===ui.gid;return `<button class="slot${o?' sel':''}" data-a="pick" data-v="${esc(g.id)}" aria-expanded="${o}"><span class="tm">${esc(slotOn(g,ui.date).start||'')}<small>${esc(slotOn(g,ui.date).end||'')}</small></span><span class="sl"><b>${esc(l.name||'')}</b><small>${odot(orgOf(g))}${esc([gName(g)||l.school||'',orgOf(g)?.name].filter(Boolean).join(' · '))}</small></span><span class="chev">${o?'Zwiń':'Szczegóły'}</span></button>`};
   const other=all.filter(g=>!list.includes(g));
@@ -693,7 +697,7 @@ function orgForm(O){const acts=allActs(),map=actMap();
   const tm=TM();form(O?'Edytuj '+tm.fB:'Dodaj '+tm.fB,[{k:'name',l:'Nazwa (np. Edukido)',v:O?.name,r:1},{k:'color',l:'Kolor',t:'colors',v:O?.color||(OCOL.find(c=>!orgsL().some(o=>o.color===c))||OCOL[0])},
     {k:'a_',l:'Rodzaje zajęć',t:'checks',o:acts.map(a=>{const cur=S.orgs[map[a.k]];return [a.k,a.n,O&&map[a.k]===O.id,cur&&(!O||cur.id!==O.id)?'teraz: '+cur.name:'']})},
     {k:'mailTo',l:'Adresat maila z obecnością (opcjonalnie, zamiast domyślnego)',v:O?.mailTo}],
-   o=>{const id=O?.id||uid();put('orgs',{...(O||{}),id,name:(o.name||'').trim()||O?.name||tm.f1,color:OCOL.includes(o.color)?o.color:(O?.color||OCOL[0]),mailTo:(o.mailTo||'').trim()});
+   o=>{const id=O?.id||uid();put('orgs',{...(O||{}),id,name:(o.name||'').trim()||O?.name||tm.f1,color:o.color==='custom'&&HEX.test(o.colorCustom||'')?o.colorCustom:OCOL.includes(o.color)?o.color:(O?.color||OCOL[0]),mailTo:(o.mailTo||'').trim()});
      setActMap(m=>{for(const a of acts){const on=!!o['a_'+a.k];if(on)m[a.k]=id;else if(m[a.k]===id)m[a.k]=''}});toast('Zapisano')},
    'Usuń '+tm.fB,O&&(()=>ask('Usunąć '+tm.fB+' „'+O.name+'”? Zajęcia zostaną bez '+tm.fD+'.','Usuń',()=>{setActMap(m=>{for(const k in m)if(m[k]===O.id)m[k]=''});del('orgs',O.id)})))}
 const HK='edukido-alt-heart',APP_URL='https://kvbasawicki.github.io/dzi-bek-app/';
@@ -716,7 +720,7 @@ function burst(){const b=$('#hrt');if(!b||matchMedia('(prefers-reduced-motion:re
 function checkHearts(){const h=hcfg(),inc=Object.values(S.hearts).filter(x=>x&&x.from!==h.dev&&x.t>(h.seen||0)&&x.t>Date.now()-864e5).sort((a,b)=>b.t-a.t);if(!inc.length)return;
   h.seen=inc[0].t;hsave(h);$('#hovN').textContent=inc[0].name||'Serduszko';$('#hovM').textContent=inc[0].msg||'';const o=$('#hov');o.hidden=false;o.classList.remove('on');void o.offsetWidth;o.classList.add('on');clearTimeout(checkHearts.t);checkHearts.t=setTimeout(()=>o.hidden=true,4500)}
 let onSave=null;
-function fieldsHtml(fields){return fields.map(f=>f.t==='html'?f.v:f.t==='colors'?`<div class="f"><span>${esc(f.l)}</span><div class="sws">${OCOL.map(c=>`<label class="sw" style="--c:${c}"><input type="radio" name="${f.k}" value="${c}"${c===f.v?' checked':''} aria-label="Kolor ${c}"><i></i></label>`).join('')}</div></div>`:f.t==='checks'?`<div class="f"><span>${esc(f.l)}</span>${f.o.length?f.o.map(([v,t,on,note])=>`<label class="chk"><input type="checkbox" name="${esc(f.k+v)}"${on?' checked':''}><b>${esc(t)}</b>${note?`<small>${esc(note)}</small>`:''}</label>`).join(''):'<p class="sub">Brak rodzajów zajęć.</p>'}</div>`:f.t==='sec'?`<details class="fsec"${f.open?' open':''}><summary><span>${esc(f.l)}</span>${f.s?`<small>${esc(f.s)}</small>`:''}</summary><div class="fsb">${f.hint?`<p class="sub">${esc(f.hint)}</p>`:''}${fieldsHtml(f.f)}</div></details>`:f.t==='toggle'?`<label class="tg"><span>${esc(f.l)}</span><input type="checkbox" role="switch" name="${f.k}"${f.v?' checked':''}><i></i></label>`:f.t==='map'?mapHtml(f):f.t==='days'?daysHtml(f.v):f.t==='head'?`<h3 class="fh">${esc(f.l)}</h3>${f.hint?`<p class="sub" style="margin-top:-6px">${esc(f.hint)}</p>`:''}`:f.t==='link'?`<div class="f"><span>${esc(f.l)}</span><a class="btn g" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(f.href)}" target="_blank" rel="noopener">${esc(f.v)}</a>${f.hint?`<small class="meta">${esc(f.hint)}</small>`:''}</div>`:`<label class="f"${f.hid?' hidden':''}><span>${esc(f.l)}</span>${f.t==='select'?`<select name="${f.k}">${f.o.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(f.v)?' selected':''}>${esc(t)}</option>`).join('')}</select>`:f.t==='area'?`<textarea name="${f.k}">${esc(f.v||'')}</textarea>`:`<input name="${f.k}" type="${f.t||'text'}" value="${esc(f.v||'')}"${f.r?' required':''}>`}</label>`).join('')}
+function fieldsHtml(fields){return fields.map(f=>f.t==='html'?f.v:f.t==='colors'?`<div class="f"><span>${esc(f.l)}</span><div class="sws">${OCOL.map(c=>`<label class="sw" style="--c:${c}"><input type="radio" name="${f.k}" value="${c}"${c===f.v?' checked':''} aria-label="Kolor ${c}"><i></i></label>`).join('')}${(()=>{const own=HEX.test(f.v||'')&&!OCOL.includes(f.v);const cv=own?f.v:'#ff66aa';return `<label class="sw swc" style="--c:${cv}" title="Własny kolor"><input type="radio" name="${f.k}" value="custom"${own?' checked':''} aria-label="Własny kolor"><i></i><input type="color" name="${f.k}Custom" value="${cv}" aria-label="Wybierz własny kolor"></label>`})()}</div></div>`:f.t==='checks'?`<div class="f"><span>${esc(f.l)}</span>${f.o.length?f.o.map(([v,t,on,note])=>`<label class="chk"><input type="checkbox" name="${esc(f.k+v)}"${on?' checked':''}><b>${esc(t)}</b>${note?`<small>${esc(note)}</small>`:''}</label>`).join(''):'<p class="sub">Brak rodzajów zajęć.</p>'}</div>`:f.t==='sec'?`<details class="fsec"${f.open?' open':''}><summary><span>${esc(f.l)}</span>${f.s?`<small>${esc(f.s)}</small>`:''}</summary><div class="fsb">${f.hint?`<p class="sub">${esc(f.hint)}</p>`:''}${fieldsHtml(f.f)}</div></details>`:f.t==='toggle'?`<label class="tg"><span>${esc(f.l)}</span><input type="checkbox" role="switch" name="${f.k}"${f.v?' checked':''}><i></i></label>`:f.t==='map'?mapHtml(f):f.t==='days'?daysHtml(f.v):f.t==='head'?`<h3 class="fh">${esc(f.l)}</h3>${f.hint?`<p class="sub" style="margin-top:-6px">${esc(f.hint)}</p>`:''}`:f.t==='link'?`<div class="f"><span>${esc(f.l)}</span><a class="btn g" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(f.href)}" target="_blank" rel="noopener">${esc(f.v)}</a>${f.hint?`<small class="meta">${esc(f.hint)}</small>`:''}</div>`:`<label class="f"${f.hid?' hidden':''}><span>${esc(f.l)}</span>${f.t==='select'?`<select name="${f.k}">${f.o.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(f.v)?' selected':''}>${esc(t)}</option>`).join('')}</select>`:f.t==='area'?`<textarea name="${f.k}">${esc(f.v||'')}</textarea>`:`<input name="${f.k}" type="${f.t||'text'}" value="${esc(f.v||'')}"${f.r?' required':''}>`}</label>`).join('')}
 function form(title,fields,save,delLabel,onDel){
   $('#dlg').innerHTML=`<h2>${esc(title)}</h2>`+fieldsHtml(fields)+
    `<div class="row" style="justify-content:space-between">${onDel?`<button type="button" class="btn g" data-a="dlgDel" style="color:var(--no)">${esc(delLabel)}</button>`:'<span></span>'}<div class="row"><button type="button" class="btn g" data-a="close">Anuluj</button><button class="btn y">Zapisz</button></div></div>`;
@@ -774,6 +778,7 @@ $('#dlg').addEventListener('input',e=>{if(e.target.name!=='geo')return;const f=e
   geoT=setTimeout(()=>{if(/goo\.gl|maps\.app/i.test(v)&&!parseGeo(v)){toast('Krótki link nie ma adresu – w Google Maps przytrzymaj pinezkę i skopiuj współrzędne');return}
     const g=parseGeo(v),p=parsePlace(v);if(!g&&!p){toast('Nie rozpoznano linku ani współrzędnych');return}
     if(g){f.lat.value=g.lat;f.lng.value=g.lng;pinTo(g.lat,g.lng,true);revGeo(g.lat,g.lng,f,p)}else revGeo(null,null,f,p)},500)});
+$('#dlg').addEventListener('input',e=>{if(e.target.type==='color'){const l=e.target.closest('.swc');if(l){l.style.setProperty('--c',e.target.value);l.querySelector('input[type=radio]').checked=true}}});
 $('#dlg').addEventListener('change',e=>{if(e.target.name==='skin')applySkin(e.target.checked?'dark':'white');
   if(e.target.name==='oid'){const i=e.target.form.onew;if(i){i.closest('label').hidden=e.target.value!=='+';if(e.target.value==='+')i.focus()}}});
 $('#dlg').addEventListener('submit',e=>{e.preventDefault();if(ui.wz&&e.target.dataset.wz){wzNext();return}const o=Object.fromEntries(new FormData(e.target));close();onSave&&onSave(o)});
@@ -1019,7 +1024,7 @@ document.addEventListener('change',e=>{
   else if(t.dataset.a==='moveKid'){const k=S.kids[t.dataset.k];put('kids',{...k,gid:t.value||null})}
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
-const VERSION='3.0';const BUILD=32;
+const VERSION='3.0';const BUILD=33;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
