@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Dzióbek Pracka</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" media="(prefers-color-scheme: light)"><link rel="icon" href="icon-dark-192.png" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" id="ati" href="apple-touch-icon-dark.png"><meta name="theme-color" content="#121214"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dzióbek">
+<link rel="manifest" href="manifest.webmanifest?v=3"><link rel="icon" href="favicon.ico?v=3" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3"><link rel="apple-touch-icon" sizes="180x180" id="ati" href="apple-touch-icon.png?v=3"><meta name="theme-color" content="#121214"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dzióbek">
 <meta name="claude:search" content="Dzióbek Pracka – dziennik zajęć instruktora: kalendarz tygodniowy zajęć, lista obecności, tematy, grupy dzieci i lokalizacje szkół z mapą. Ciemny lub jasny motyw, przyjazny na telefonie. Dziennik zajęć, lista obecności, planer grup.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700&family=Grandstander:wght@700;800&display=swap" rel="stylesheet">
@@ -25,7 +25,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>try{let s=localStorage.getItem('edukido-alt-skin')||'dark';if(s==='classic')s='dark';document.documentElement.dataset.skin=s;var ai=document.getElementById('ati');if(ai)ai.href=s==='dark'?'apple-touch-icon-dark.png':'apple-touch-icon.png'}catch(e){document.documentElement.dataset.skin='dark'}</script>
+<script>try{let s=localStorage.getItem('edukido-alt-skin')||'dark';if(s==='classic')s='dark';document.documentElement.dataset.skin=s;}catch(e){document.documentElement.dataset.skin='dark'}</script>
 <style>
 .wm{cursor:pointer}
 #sp{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .5s}
@@ -926,7 +926,7 @@ async function devCheck(){const d=devForm(),out=$('#devOut');
     if(rb&&rb>BUILD){const b=document.createElement('button');b.type='button';b.className='btn y';b.dataset.a='devUpdate';b.textContent='Wczytaj build '+rb;out.appendChild(b)}
   }catch(e){out.textContent=netMsg(e)}
 }
-function applySkin(sk){document.documentElement.dataset.skin=sk;{const ai=document.getElementById('ati');if(ai)ai.href=sk==='dark'?'apple-touch-icon-dark.png':'apple-touch-icon.png'}try{localStorage.setItem('edukido-alt-skin',sk)}catch(x){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=sk==='dark'?'#121214':'#ffffff';appBar(sk)}
+function applySkin(sk){document.documentElement.dataset.skin=sk;try{localStorage.setItem('edukido-alt-skin',sk)}catch(x){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=sk==='dark'?'#121214':'#ffffff';appBar(sk)}
 function appBar(sk){try{if(window.DziobekApp)DziobekApp.setBar(sk==='dark'?'#121214':'#ffffff',sk==='dark')}catch(x){}}
 try{if(window.DziobekApp)DziobekApp.setBar('#8f73f7',true)}catch(x){}
 const getSkin=()=>document.documentElement.dataset.skin||'dark';
@@ -1019,7 +1019,7 @@ document.addEventListener('change',e=>{
   else if(t.dataset.a==='moveKid'){const k=S.kids[t.dataset.k];put('kids',{...k,gid:t.value||null})}
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
-const VERSION='3.0';const BUILD=29;
+const VERSION='3.0';const BUILD=30;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
