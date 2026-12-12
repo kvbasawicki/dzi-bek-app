@@ -701,14 +701,14 @@ const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].
 const hcfg=()=>{let h={};try{h=JSON.parse(localStorage.getItem(HK)||'{}')}catch(e){}if(!h.dev||!h.me){h={dev:h.dev||rnd(10),me:h.me||'dziobek-'+rnd(14),name:h.name||'',to:h.to||'',seen:h.seen||Date.now()};hsave(h)}return h};
 function hsave(h){try{localStorage.setItem(HK,JSON.stringify(h))}catch(e){}}
 const TOPIC=/^[-_A-Za-z0-9]{6,64}$/;
-const HMSG=['Myślę o Tobie 💜','Kocham Cię 💜','Bark Bark 💜'];
+const HMSG=['Myślę o Tobie 💜','Kocham Cię 💜','Bark Bark 💜','Hej kochanie 💜','Bardzo Cię kocham 💜'];
 function hrtBtn(){const b=$('#hrt');if(b)b.hidden=!TOPIC.test(hcfg().to||'')}
 let hBusy=0;
 async function sendHeart(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw kanał w Developer Tools');return}if(Date.now()-hBusy<3000)return;hBusy=Date.now();
   const msg=HMSG[Math.floor(Math.random()*HMSG.length)],nm=(h.name||'').trim();plusFire();
   put('hearts',{id:uid(),from:h.dev,name:nm,msg,t:Date.now()});
   for(const x of Object.values(S.hearts))if(x.t<Date.now()-3*864e5)del('hearts',x.id);
-  try{const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:h.to,title:'💜 '+(nm||'Serduszko'),message:msg,tags:['purple_heart'],priority:4,icon:APP_URL+'icon-192.png'})});
+  try{const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:h.to,title:(nm||'Serduszko')+' 💜',message:msg,priority:4,icon:APP_URL+'icon-192.png'})});
     if(!r.ok)throw 0}catch(e){toast('Nie udało się wysłać powiadomienia')}}
 function plusFire(){const e=document.createElement('div');e.className='pf';e.textContent='+❤️‍🔥';document.body.appendChild(e);setTimeout(()=>e.remove(),2100)}
 function burst(){const b=$('#hrt');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=b.getBoundingClientRect();
@@ -1019,7 +1019,7 @@ document.addEventListener('change',e=>{
   else if(t.dataset.a==='moveKid'){const k=S.kids[t.dataset.k];put('kids',{...k,gid:t.value||null})}
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
-const VERSION='3.0';const BUILD=30;
+const VERSION='3.0';const BUILD=32;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
