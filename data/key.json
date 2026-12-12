@@ -1,0 +1,1 @@
+{"v":1,"note":"Token GitHub zaszyfrowany hasłem synchronizacji (AES-256-GCM).","enc":{"v":1,"alg":"AES-256-GCM/PBKDF2-SHA256","it":250000,"salt":"dmP4GeJ3ad7MH+Px8dmAAQ==","iv":"vEsG/OFk0pRR7Env","data":"Bz9tQgI3wrIwUnOR2ulSuDZoLT29AkNIpyVYHMxUqeSLe9fmoyxlQlHvdO96DVVgG8aLWyLV2nRil6vL9gIAVuaSqTC9EK/8uozfKCnWW28bsWg6V9NoDcG2PQ5UEqY6S961vM9XTRXzfnGv5yUVcnD7hX5JZHlDXA=="}}
