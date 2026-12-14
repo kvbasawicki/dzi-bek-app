@@ -194,7 +194,7 @@ html[data-skin=dark] .seg button[aria-selected=true],html[data-skin=dark] .chip.
 .dh0{flex:none;width:22px}
 .drg{position:relative;z-index:2;background:var(--acc2)!important;box-shadow:0 8px 22px rgba(0,0,0,.28);border-radius:10px;opacity:.95}
 .drg .dh{cursor:grabbing;color:var(--acc)}
-.mday{justify-content:center}.mact{gap:8px}
+.mday{justify-content:center}.mact{gap:8px}.mbold{align-self:center;gap:6px}.mbold b{font:800 15px/1 Georgia,serif}
 .slot.cx .tm,.slot.cx .sl b{text-decoration:line-through;opacity:.55}.cxt{font-size:12px;font-weight:700;color:var(--no);border:1px solid currentColor;border-radius:99px;padding:1px 8px;white-space:nowrap}
 .day i span.cx{opacity:.3}
 .cxbtn{color:var(--no)!important}
@@ -436,11 +436,12 @@ const dow=s=>{const [y,m,d]=s.split('-').map(Number);return (new Date(y,m-1,d).g
 const fmtD=s=>{const [y,m,d]=s.split('-');return SD[dow(s)-1]+' '+d+'.'+m+'.'+y};
 const byName=(a,b)=>(a.name||'').localeCompare(b.name||'','pl');
 const S={locations:{},groups:{},kids:{},sessions:{},settings:{},orgs:{},hearts:{}};
-const MAILDEF={mailTo:'',mailFrom:'',mailSubject:'Obecność {grupa} – {lokalizacja} – {data}',mailBody:'Dzień dobry,\n\nprzesyłam listę obecności z zajęć Edukido.\nGrupa: {grupa} ({godziny})\nMiejsce: {lokalizacja}, {szkola}\nData: {data}\nTemat: {temat}'};
+const MAILDEF={mailTo:'',mailFrom:'',mailSubject:'Obecność {grupa} – {lokalizacja} – {data}',mailBody:'Dzień dobry,\n\nprzesyłam listę obecności z zajęć Edukido.\nTemat: {temat}'};
+const MAILOLD='Dzień dobry,\n\nprzesyłam listę obecności z zajęć Edukido.\nGrupa: {grupa} ({godziny})\nMiejsce: {lokalizacja}, {szkola}\nData: {data}\nTemat: {temat}';
 const TD={p1:'Placówka',pN:'Placówki',pB:'placówkę',pD:'placówki',f1:'Pracka',fN:'Pracki',fB:'prackę',fD:'pracki'};
 const TM=()=>{const t={...TD},u=(S.settings.app&&S.settings.app.terms)||{};for(const k in TD)if((u[k]||'').trim())t[k]=u[k].trim();return t};
 const lc=x=>x?x[0].toLowerCase()+x.slice(1):x;
-const cfg=()=>({region:'PKP Piaseczno',center:'52.0668, 21.0169',map:true,...MAILDEF,...(S.settings.app||{})});
+const cfg=()=>{const c={region:'PKP Piaseczno',center:'52.0668, 21.0169',map:true,...MAILDEF,...(S.settings.app||{})};if(c.mailBody===MAILOLD)c.mailBody=MAILDEF.mailBody;return c};
 const parsePlace=t=>{const m=String(t||'').match(/\/place\/([^/@?]+)/);if(!m)return null;let s;try{s=decodeURIComponent(m[1].replace(/\+/g,' '))}catch(e){return null}const p=s.split(',').map(x=>x.trim()).filter(Boolean);if(/^-?\d+\.\d+$/.test(p[0]||''))return null;return {name:p[0]||'',address:p.slice(1).join(', ')}};
 const parseGeo=t=>{t=String(t||'');let m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||t.match(/(-?\d{1,2}\.\d{3,})\s*[,;\s]\s*(-?\d{1,3}\.\d{3,})/);return m?{lat:+(+m[1]).toFixed(6),lng:+(+m[2]).toFixed(6)}:null};
 const ui={rost:null,wz:null,tab:'zaj',gid:null,date:today(),rg:'',rdate:today(),open:new Set(),extra:false};
@@ -550,7 +551,7 @@ function render(){if(quiet)return;if(drag){pend=true;return}autoMerge();
   if(a&&a.closest&&a.closest('main')&&a.matches('input:not([type=date]),textarea')){pend=true;return}
   pend=false;
   for(const b of document.querySelectorAll('#tabs button,#drawer .mi'))b.setAttribute('aria-current',b.dataset.v===ui.tab);
-  const tm=TM();$('#miWiz').textContent='+ Dodaj '+tm.pB;$('#miLok').textContent=tm.pN;$('#miOrg').textContent=tm.fN;
+  window._mh=[];const tm=TM();$('#miWiz').textContent='+ Dodaj '+tm.pB;$('#miLok').textContent=tm.pN;$('#miOrg').textContent=tm.fN;
   const T={grp:'Grupy',obe:'Historia',lok:tm.pN,org:tm.fN};
   $('#app').innerHTML=ui.tab==='zaj'?vZaj()+(groups().length&&!ui.gid?`<button class="fab" data-a="fab" aria-label="Dodaj zajęcia w dniu ${esc(fmtD(ui.date))}"><span></span></button>`:''):`<div class="back"><button class="lnk" data-a="tab" data-v="zaj">‹ Kalendarz</button><span>${T[ui.tab]}</span></div>`+(ui.tab==='grp'?vGrp():ui.tab==='obe'?vObe():ui.tab==='org'?vOrg():vLok());
 }
@@ -599,7 +600,8 @@ function vZaj(){
    ${s.cancelled?`<div class="cxb"><span><b>Zajęcia odwołane</b>${s.cReason?`<small>${esc(s.cReason)}</small>`:''}</span><button class="btn s g" data-a="restoreSess">Przywróć</button></div>`:`<div class="acts"><button class="btn s g cxbtn" data-a="cancelSess">Odwołaj zajęcia</button></div>`}
    <label class="f" style="margin-top:14px"><span>Temat zajęć</span><textarea id="topic" placeholder="np. Budujemy wiatrak z napędem">${esc(s.topic||'')}</textarea></label></div>`;
   const cnt=`<div class="count">${pr}<small> / ${ks.length} obecnych${ab?` · ${ab} nieob.`:''}</small></div>`;
-  const att=s.cancelled?'':ao?`<div class="brick attb on"><button class="atth" data-a="attTog" data-v="0"><span><h3>Lista obecności</h3>${cnt}</span><span class="chev">Zwiń ▴</span></button>
+  const mk=gBase(g)&&orgMail(g)&&actGs(ui.date,gBase(g).toLowerCase()).length>1?`<div class="acts">${mailActBtn(ui.date,gBase(g).toLowerCase(),1)}</div>`:ks.length?mailBox(g,ui.date):'';
+  const att=s.cancelled?mk:ao?`<div class="brick attb on"><button class="atth" data-a="attTog" data-v="0"><span><h3>Lista obecności</h3>${cnt}</span><span class="chev">Zwiń ▴</span></button>
    ${ks.length&&!rk?`<div class="acts" style="margin-top:4px"><button class="btn s g" data-a="allIn">Wszyscy obecni</button></div>`:''}
    <div style="margin-top:8px">${rows}</div>
    <div class="acts"><button class="btn s g" data-a="rost" data-g="${esc(g.id)}">${rk?'Gotowe':'Zmień listę na ten dzień'}</button></div>${rk?'':gBase(g)&&orgMail(g)&&actGs(ui.date,gBase(g).toLowerCase()).length>1?`<div class="acts">${mailActBtn(ui.date,gBase(g).toLowerCase(),1)}</div>`:ks.length?mailBox(g,ui.date):''}</div>`
@@ -607,21 +609,24 @@ function vZaj(){
   return strip+before+`<div class="detail">${top}${att}</div>`+after;
 }
 
-function attTxt(g,ks,s){const one=(ks,top)=>{const P=ks.filter(k=>s.present?.[k.id]===true),A=ks.filter(k=>s.present?.[k.id]===false),U=ks.filter(k=>s.present?.[k.id]==null);
-    let t=(top?'':'')+'Obecni ('+P.length+'/'+ks.length+'):\n'+(P.map((k,i)=>(i+1)+'. '+k.name).join('\n')||'—');
-    if(A.length)t+='\nNieobecni ('+A.length+'):\n'+A.map((k,i)=>(i+1)+'. '+k.name).join('\n');
-    if(U.length)t+='\nBez wpisu ('+U.length+'):\n'+U.map((k,i)=>(i+1)+'. '+k.name).join('\n');return t};
-  if(!hasSecs(g,ks))return one(ks);
-  return secs(g,ks).map(x=>x.sub.name.toUpperCase()+'\n'+one(x.ks)).join('\n\n')}
+function attModel(g,ks,s){const st=k=>s.present?.[k.id]===true?'y':s.present?.[k.id]===false?'n':'u';
+  return [{name:'',kids:secs(g,ks).flatMap(x=>x.ks).map(k=>({n:k.name,st:st(k)}))}]}
+const cnt=(m,t)=>m.reduce((a,x)=>a+x.kids.filter(k=>k.st===t).length,0),tot=m=>m.reduce((a,x)=>a+x.kids.length,0);
+const grp=x=>{const P=x.kids.filter(k=>k.st==='y'),A=x.kids.filter(k=>k.st==='n'),U=x.kids.filter(k=>k.st==='u');return [['Obecni ('+P.length+'/'+x.kids.length+')',P],['Nieobecni ('+A.length+')',A],['Bez wpisu ('+U.length+')',U]].filter((r,i)=>i===0||r[1].length)};
+function attTxt(m){return m.map(x=>(x.name?x.name.toUpperCase()+'\n':'')+grp(x).map(([h,ks])=>h+':\n'+(ks.map((k,i)=>(i+1)+'. '+k.n).join('\n')||'—')).join('\n')).join('\n\n')}
+function attHtml(m){return m.map(x=>'<p style="margin:14px 0 4px">'+(x.name?'<b>'+esc(x.name.toUpperCase())+'</b><br>':'')+grp(x).map(([h,ks])=>'<b>'+h+':</b><br>'+(ks.map((k,i)=>(i+1)+'. '+esc(k.n)).join('<br>')||'—')).join('<br>')+'</p>').join('')}
+const txtHtml=t=>esc(t).replace(/^([^:\n]{2,24}):/gm,'<b>$1:</b>').replace(/\n/g,'<br>');
+const wrapHtml=h=>`<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#1f1f24">${h}</div>`;
 function mailFor(g,date){
   const c=cfg(),l=S.locations[g.lid]||{},s=S.sessions[g.id+'_'+date]||{},ks=dKids(g,date);
   const d=date.slice(8)+'.'+date.slice(5,7)+'.'+date.slice(0,4);
   const org=orgOf(g);const vars={firma:org?.name||'',grupa:gName(g)||l.name||'',lokalizacja:l.name||'',szkola:l.school||'',adres:l.address||'',data:d,dzien:DAYS[dow(date)-1],godziny:(slotOn(g,date).start||'')+'–'+(slotOn(g,date).end||''),temat:s.topic||'—'};
   const fill=t=>String(t||'').replace(/\{(\w+)\}/g,(m,k)=>k in vars?vars[k]:m);
-  const P=ks.filter(k=>s.present?.[k.id]===true),A=ks.filter(k=>s.present?.[k.id]===false),U=ks.filter(k=>s.present?.[k.id]==null);
-  let list='LISTA OBECNOŚCI ('+P.length+'/'+ks.length+')\n\n'+attTxt(g,ks,s);
-  const body=fill(c.mailBody)+'\n\n'+list+(c.mailFrom?'\n\nPozdrawiam,\n'+fill(c.mailFrom):'');
-  return {to:(org&&org.mailTo)||c.mailTo,subject:fill(c.mailSubject),body};
+  const m=attModel(g,ks,s),intro=fill(c.mailBody).replace(/^([^\n:]+:[^\n]*?)[ \t]*,[ \t]*$/gm,'$1'),sign=c.mailFrom?fill(c.mailFrom):'';
+  const cz=s.cancelled?'ZAJĘCIA ODWOŁANE'+(s.cReason?' – '+s.cReason:''):'';
+  const body=intro+'\n\n'+(cz||'LISTA OBECNOŚCI\n'+attTxt(m))+(sign?'\n\nPozdrawiam,\n'+sign:'');
+  const html=wrapHtml(`<p style="margin:0 0 14px">${txtHtml(intro)}</p>`+(cz?`<p style="margin:0"><b>Zajęcia odwołane</b>${s.cReason?' – '+esc(s.cReason):''}</p>`:`<p style="margin:0"><b>LISTA OBECNOŚCI</b></p>`+attHtml(m))+(sign?`<p style="margin:16px 0 0">Pozdrawiam,<br>${esc(sign)}</p>`:''));
+  return {to:(org&&org.mailTo)||c.mailTo,subject:fill(c.mailSubject),body,html};
 }
 function mailLinks(m){
   const e=encodeURIComponent,to=m.to.split(/[,;\s]+/).filter(Boolean).join(',');
@@ -632,20 +637,25 @@ const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='M
 const orgMail=g=>{const o=orgOf(g);return !o||o.mail!==false};
 const actGs=(date,key)=>dayList(date).filter(g=>gBase(g).toLowerCase()===key&&orgMail(g));
 function mailAct(date,key){
-  const c=cfg(),gs=actGs(date,key),d=date.slice(8)+'.'+date.slice(5,7)+'.'+date.slice(0,4),an=gBase(gs[0])||'Zajęcia';
+  const c=cfg(),gs=actGs(date,key),d=date.slice(8)+'.'+date.slice(5,7)+'.'+date.slice(0,4),an=gBase(gs[0])||'Zajęcia',sign=c.mailFrom||'';
   const tos=[...new Set(gs.map(g=>(orgOf(g)||{}).mailTo||''))];const to=tos.length===1&&tos[0]?tos[0]:c.mailTo;
-  const parts=gs.map(g=>{const l=S.locations[g.lid]||{},s=S.sessions[g.id+'_'+date]||{},ks=dKids(g,date),t=slotOn(g,date);
-    let h='— '+(t.start||'')+'–'+(t.end||'')+' · '+[l.name,gName(g)].filter(Boolean).join(' · ');
-    if(s.cancelled)return h+'\nZAJĘCIA ODWOŁANE'+(s.cReason?' – '+s.cReason:'');
-    h+='\nTemat: '+(s.topic||'—')+'\n'+attTxt(g,ks,s);
-    return h});
-  const body='Dzień dobry,\n\nprzesyłam listy obecności z zajęć '+an+' z dnia '+d+' ('+DAYS[dow(date)-1].toLowerCase()+').\n\n'+parts.join('\n\n')+(c.mailFrom?'\n\nPozdrawiam,\n'+c.mailFrom:'');
-  return {to,subject:'Obecność '+an+' – '+d+' ('+gs.length+' '+(gs.length<5?'grupy':'grup')+')',body}}
-function mailActBtn(date,key,pri){const gs=actGs(date,key);if(gs.length<2)return '';const L=mailLinks(mailAct(date,key));
-  return `<a class="btn ${pri?'y':'g'} lb mact" href="${esc(isIOS?L.ios:isAnd?L.android:L.web)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm14 2.8-7 4.5-7-4.5V17h14z"/></svg>Mail zbiorczy: ${esc(gBase(gs[0])||'Zajęcia')} (${gs.length} grupy)</a>`}
+  const T=[],H=[];
+  for(const g of gs){const l=S.locations[g.lid]||{},s=S.sessions[g.id+'_'+date]||{},ks=dKids(g,date),t=slotOn(g,date),hd=(t.start||'')+'–'+(t.end||'')+' · '+[l.name,gName(g)].filter(Boolean).join(' · ');
+    if(s.cancelled){T.push(hd+'\nZAJĘCIA ODWOŁANE'+(s.cReason?' – '+s.cReason:''));H.push(`<p style="margin:18px 0 4px"><b>${esc(hd)}</b><br><b>Zajęcia odwołane</b>${s.cReason?' – '+esc(s.cReason):''}</p>`);continue}
+    const m=attModel(g,ks,s);
+    T.push(hd+'\nTemat: '+(s.topic||'—')+'\n'+attTxt(m));
+    H.push(`<p style="margin:18px 0 0"><b>${esc(hd)}</b><br><b>Temat:</b> ${esc(s.topic||'—')}</p>`+attHtml(m))}
+  const intro='Dzień dobry,\n\nprzesyłam listy obecności z zajęć '+an+' z dnia '+d+' ('+DAYS[dow(date)-1].toLowerCase()+').';
+  const body=intro+'\n\n'+T.join('\n\n')+(sign?'\n\nPozdrawiam,\n'+sign:'');
+  const html=wrapHtml(`<p style="margin:0 0 6px">${txtHtml(intro)}</p>`+H.join('')+(sign?`<p style="margin:16px 0 0">Pozdrawiam,<br>${esc(sign)}</p>`:''));
+  return {to,subject:'Obecność '+an+' – '+d+' ('+gs.length+' '+(gs.length<5?'grupy':'grup')+')',body,html}}
+window._mh=[];
+const lnk=L=>isIOS?L.ios:isAnd?L.android:L.web;
+function mailBtns(m,label,cls){const k=window._mh.push(m)-1;
+  return `<a class="btn ${cls} lb mact" href="${esc(lnk(mailLinks(m)))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm14 2.8-7 4.5-7-4.5V17h14z"/></svg>${label}</a><a class="btn s g lb mbold" data-a="mailHtml" data-m="${k}" href="${esc(lnk(mailLinks({...m,body:''})))}" target="_blank" rel="noopener"><b>B</b> Z pogrubieniem</a>`}
+function mailActBtn(date,key,pri){const gs=actGs(date,key);if(gs.length<2)return '';return mailBtns(mailAct(date,key),'Mail zbiorczy: '+esc(gBase(gs[0])||'Zajęcia')+' ('+gs.length+' grupy)',pri?'y':'g')}
 function mailDayBtn(date){const keys=[...new Set(dayList(date).filter(g=>gBase(g)&&orgMail(g)).map(g=>gBase(g).toLowerCase()))];const b=keys.map(k=>mailActBtn(date,k)).join('');return b?`<div class="acts mday">${b}</div>`:''}
-function mailBox(g,date){if(!orgMail(g))return '';const m=mailFor(g,date);
-  const L=mailLinks(m);return `<div class="acts"><a class="btn y lb" href="${esc(isIOS?L.ios:isAnd?L.android:L.web)}" target="_blank" rel="noopener">Wyślij maila z obecnością</a></div>`}
+function mailBox(g,date){if(!orgMail(g))return '';return `<div class="acts">${mailBtns(mailFor(g,date),'Wyślij maila z obecnością','y')}</div>`}
 function mailDlg(g,date){
   const m=mailFor(g,date),L=mailLinks(m),app=isIOS?L.ios:isAnd?L.android:null;
   window._mail=m;
@@ -1089,6 +1099,7 @@ document.addEventListener('click',e=>{
   else if(a==='cancelSess'){const g=S.groups[ui.gid];form('Odwołać zajęcia?',[{t:'html',v:`<p class="sub">${esc(gLabel(g))} · ${esc(fmtD(ui.date))}</p>`},{k:'reason',l:'Powód (opcjonalnie)',v:''}],o=>{const x=sess();put('sessions',{...x,cancelled:true,cReason:(o.reason||'').trim()});toast('Zajęcia odwołane')});const y=$('#dlg button.btn.y');if(y)y.textContent='Odwołaj'}
   else if(a==='restoreSess'){put('sessions',{...s,cancelled:false,cReason:''});toast('Przywrócono zajęcia')}
   else if(a==='kidsEd')kidsDlg(b.dataset.g);
+  else if(a==='mailHtml'){const m=window._mh[+b.dataset.m];if(m){try{navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([m.html],{type:'text/html'}),'text/plain':new Blob([m.body],{type:'text/plain'})})]).then(()=>toast('Skopiowano – wklej w treść maila'),()=>navigator.clipboard.writeText(m.body))}catch(x){try{navigator.clipboard.writeText(m.body)}catch(y){}}}}
   else if(a==='subMig'){applySubs(b.dataset.g);kidsDlg(b.dataset.g)}
   else if(a==='subAdd'){const box=$('#subs'),id='new'+uid(),used=[...box.querySelectorAll('input[name^=sc_]')].map(x=>x.value),c=SUBCOL.find(x=>!used.includes(x))||SUBCOL[0];
     box.insertAdjacentHTML('beforeend',`<div class="subr" data-s="${id}"><button type="button" class="swd" data-a="subCol" style="--c:${c}" aria-label="Zmień kolor"></button><input type="hidden" name="sc_${id}" value="${c}"><input name="sn_${id}" value="" aria-label="Nazwa podgrupy" placeholder="np. Kotki" autocomplete="off"><input type="hidden" name="sd_${id}" value=""><button type="button" class="x" data-a="subDel" aria-label="Usuń podgrupę">✕</button></div>`);
@@ -1128,7 +1139,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='3.0';const BUILD=42;
+const VERSION='3.0';const BUILD=45;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
