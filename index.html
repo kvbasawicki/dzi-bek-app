@@ -639,15 +639,10 @@ const actGs=(date,key)=>dayList(date).filter(g=>gBase(g).toLowerCase()===key&&or
 function mailAct(date,key){
   const c=cfg(),gs=actGs(date,key),d=date.slice(8)+'.'+date.slice(5,7)+'.'+date.slice(0,4),an=gBase(gs[0])||'Zajęcia',sign=c.mailFrom||'';
   const tos=[...new Set(gs.map(g=>(orgOf(g)||{}).mailTo||''))];const to=tos.length===1&&tos[0]?tos[0]:c.mailTo;
-  const T=[],H=[];
-  for(const g of gs){const l=S.locations[g.lid]||{},s=S.sessions[g.id+'_'+date]||{},ks=dKids(g,date),t=slotOn(g,date),hd=(t.start||'')+'–'+(t.end||'')+' · '+[l.name,gName(g)].filter(Boolean).join(' · ');
-    if(s.cancelled){T.push(hd+'\nZAJĘCIA ODWOŁANE'+(s.cReason?' – '+s.cReason:''));H.push(`<p style="margin:18px 0 4px"><b>${esc(hd)}</b><br><b>Zajęcia odwołane</b>${s.cReason?' – '+esc(s.cReason):''}</p>`);continue}
-    const m=attModel(g,ks,s);
-    T.push(hd+'\nTemat: '+(s.topic||'—')+'\n'+attTxt(m));
-    H.push(`<p style="margin:18px 0 0"><b>${esc(hd)}</b><br><b>Temat:</b> ${esc(s.topic||'—')}</p>`+attHtml(m))}
+  const cp=copyAct(date,key);
   const intro='Dzień dobry,\n\nprzesyłam listy obecności z zajęć '+an+' z dnia '+d+' ('+DAYS[dow(date)-1].toLowerCase()+').';
-  const body=intro+'\n\n'+T.join('\n\n')+(sign?'\n\nPozdrawiam,\n'+sign:'');
-  const html=wrapHtml(`<p style="margin:0 0 6px">${txtHtml(intro)}</p>`+H.join('')+(sign?`<p style="margin:16px 0 0">Pozdrawiam,<br>${esc(sign)}</p>`:''));
+  const body=intro+'\n\n'+cp.body+(sign?'\n\nPozdrawiam,\n'+sign:'');
+  const html=wrapHtml(`<p style="margin:0 0 16px">${txtHtml(intro)}</p>`+cp.html+(sign?`<p style="margin:16px 0 0">Pozdrawiam,<br>${esc(sign)}</p>`:''));
   return {to,subject:'Obecność '+an+' – '+d+' ('+gs.length+' '+(gs.length<5?'grupy':'grup')+')',body,html}}
 window._mh=[];
 const lnk=L=>isIOS?L.ios:isAnd?L.android:L.web;
@@ -1147,7 +1142,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='3.0';const BUILD=47;
+const VERSION='3.0';const BUILD=48;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
