@@ -183,6 +183,7 @@ html[data-skin=dark] .seg button[aria-selected=true],html[data-skin=dark] .chip.
 .swc{position:relative}.swc i{background:conic-gradient(from 0deg,#ef4444,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7,#ef4444)}.swc input:checked+i{background:var(--c)}
 .swc input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;min-height:0}
 .chip{cursor:pointer}
+.htop{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--acc2);font-weight:600;overflow-wrap:anywhere}.htop span{display:block;font-size:12px;font-weight:700;color:var(--mut)}
 .gtop{display:flex;justify-content:flex-end;margin:6px 0 2px}
 .hedit{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--acc);font-weight:700;font-size:13px;padding:4px 2px;min-height:32px}
 .ked{display:grid}.kedr{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
@@ -237,7 +238,7 @@ main{max-width:760px;margin:0 auto;padding:18px max(4vw,14px) 110px}
 .drawer .foot{margin-top:6px;border-top:1px solid var(--line);padding:10px 12px 4px;color:var(--mut);font-size:13px}
 </style>
 <div class="drawer" id="drawer"><div class="bg" data-a="menuClose"></div><aside role="dialog" aria-label="Menu">
-<button class="mi" id="miWiz" data-a="wizard">+ Dodaj placówkę</button><button class="mi" data-a="tab" data-v="obe">Historia obecności</button><button class="mi" id="miLok" data-a="tab" data-v="lok">Placówki</button><button class="mi" id="miOrg" data-a="tab" data-v="org">Firmy</button><button class="mi" data-a="settings">Ustawienia</button><button class="mi" id="miDev" data-a="dev" hidden>Developer Tools</button>
+<button class="mi" id="miWiz" data-a="wizard">+ Dodaj placówkę</button><button class="mi" data-a="tab" data-v="obe">Historia</button><button class="mi" id="miLok" data-a="tab" data-v="lok">Placówki</button><button class="mi" id="miOrg" data-a="tab" data-v="org">Firmy</button><button class="mi" data-a="settings">Ustawienia</button><button class="mi" id="miDev" data-a="dev" hidden>Developer Tools</button>
 <div class="foot">Dzióbek Pracka <b id="ver"></b><br>Build <b id="build"></b><br><span id="syncLbl"></span></div></aside></div>
 <div class="studs" aria-hidden="true"></div>
 
@@ -521,7 +522,7 @@ function render(){if(quiet)return;autoMerge();
   pend=false;
   for(const b of document.querySelectorAll('#tabs button,#drawer .mi'))b.setAttribute('aria-current',b.dataset.v===ui.tab);
   const tm=TM();$('#miWiz').textContent='+ Dodaj '+tm.pB;$('#miLok').textContent=tm.pN;$('#miOrg').textContent=tm.fN;
-  const T={grp:'Grupy',obe:'Historia obecności',lok:tm.pN,org:tm.fN};
+  const T={grp:'Grupy',obe:'Historia',lok:tm.pN,org:tm.fN};
   $('#app').innerHTML=ui.tab==='zaj'?vZaj()+(groups().length&&!ui.gid?`<button class="fab" data-a="fab" aria-label="Dodaj zajęcia w dniu ${esc(fmtD(ui.date))}"><span></span></button>`:''):`<div class="back"><button class="lnk" data-a="tab" data-v="zaj">‹ Kalendarz</button><span>${T[ui.tab]}</span></div>`+(ui.tab==='grp'?vGrp():ui.tab==='obe'?vObe():ui.tab==='org'?vOrg():vLok());
 }
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pend)render()},0));
@@ -625,7 +626,8 @@ function vObe(){
    <p class="dbig">${esc(DAYS[dow(d)-1])}, ${esc(d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4))}</p>`;
   if(!gs.length)return head+'<div class="brick"><p class="meta">Brak zajęć</p></div>';
   return head+gs.map(g=>{const l=S.locations[g.lid]||{},s=S.sessions[g.id+'_'+d],ks=dKids(g,d),t=slotOn(g,d),pr=ks.filter(k=>s?.present?.[k.id]===true).length;
-    return `<div class="brick"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><div><h3>${esc(t.start||'')} · ${esc(l.name||'')}</h3><p class="sub">${odot(orgOf(g))}${esc([gName(g),orgOf(g)?.name,s?.topic].filter(Boolean).join(' · '))}</p></div><div class="count">${pr}<small>/${ks.length}</small></div></div>
+    return `<div class="brick"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><div><h3>${esc(t.start||'')} · ${esc(l.name||'')}</h3><p class="sub">${odot(orgOf(g))}${esc([gName(g),orgOf(g)?.name].filter(Boolean).join(' · '))}</p></div><div class="count">${pr}<small>/${ks.length}</small></div></div>
+    <p class="htop"><span>Temat</span>${esc(s?.topic||'—')}</p>
     <div style="margin-top:8px">${s?ks.map(k=>{const v=s.present?.[k.id];return `<div class="kid"><span class="n">${esc(k.name)}</span><span class="st" style="color:var(--${v===true?'ok':v===false?'no':'mut'})">${v===true?'obecny':v===false?'nieobecny':'—'}</span></div>`}).join('')||'<p class="meta">Brak dzieci w grupie.</p>':'<p class="meta">Obecność nie została zapisana.</p>'}</div></div>`}).join('');
 }
 
@@ -1038,7 +1040,7 @@ document.addEventListener('change',e=>{
   else if(t.dataset.a==='moveKid'){const k=S.kids[t.dataset.k];put('kids',{...k,gid:t.value||null})}
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
-const VERSION='3.0';const BUILD=34;
+const VERSION='3.0';const BUILD=35;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
