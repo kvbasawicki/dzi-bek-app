@@ -194,7 +194,7 @@ html[data-skin=dark] .seg button[aria-selected=true],html[data-skin=dark] .chip.
 .dh0{flex:none;width:22px}
 .drg{position:relative;z-index:2;background:var(--acc2)!important;box-shadow:0 8px 22px rgba(0,0,0,.28);border-radius:10px;opacity:.95}
 .drg .dh{cursor:grabbing;color:var(--acc)}
-.mday{justify-content:center}.mact{gap:8px}.mcopy{gap:7px}.mrow{flex-wrap:nowrap}.mrow svg{flex:none}.mrow>*{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:10px;padding-right:10px}
+.mday{justify-content:center}.mlbl{margin:14px 2px 0;font-size:12px;font-weight:700;color:var(--mut)}.mact{gap:8px}.mcopy{gap:7px}.mrow{flex-wrap:nowrap}.mrow svg{flex:none}.mrow>*{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:10px;padding-right:10px}
 .slot.cx .tm,.slot.cx .sl b{text-decoration:line-through;opacity:.55}.cxt{font-size:12px;font-weight:700;color:var(--no);border:1px solid currentColor;border-radius:99px;padding:1px 8px;white-space:nowrap}
 .day i span.cx{opacity:.3}
 .cxbtn{color:var(--no)!important}
@@ -600,7 +600,7 @@ function vZaj(){
    ${s.cancelled?`<div class="cxb"><span><b>Zajęcia odwołane</b>${s.cReason?`<small>${esc(s.cReason)}</small>`:''}</span><button class="btn s g" data-a="restoreSess">Przywróć</button></div>`:`<div class="acts"><button class="btn s g cxbtn" data-a="cancelSess">Odwołaj zajęcia</button></div>`}
    <label class="f" style="margin-top:14px"><span>Temat zajęć</span><textarea id="topic" placeholder="np. Budujemy wiatrak z napędem">${esc(s.topic||'')}</textarea></label></div>`;
   const cnt=`<div class="count">${pr}<small> / ${ks.length} obecnych${ab?` · ${ab} nieob.`:''}</small></div>`;
-  const ak=gBase(g).toLowerCase(),mk=ks.length||s.cancelled?`<div class="acts mrow">${gBase(g)&&orgMail(g)&&actGs(ui.date,ak).length>1?mailBtns(mailAct(ui.date,ak),'Wyślij maila','y'):mailBox(g,ui.date)}${copyBtn(g,ui.date)}</div>`:'';
+  const mk='';
   const att=s.cancelled?mk:ao?`<div class="brick attb on"><button class="atth" data-a="attTog" data-v="0"><span><h3>Lista obecności</h3>${cnt}</span><span class="chev">Zwiń ▴</span></button>
    ${ks.length&&!rk?`<div class="acts" style="margin-top:4px"><button class="btn s g" data-a="allIn">Wszyscy obecni</button></div>`:''}
    <div style="margin-top:8px">${rows}</div>
@@ -655,9 +655,13 @@ function mailBtns(m,label,cls){return `<a class="btn ${cls} lb mact" href="${esc
 function copyOf(g,date){const s=S.sessions[g.id+'_'+date]||{},m=attModel(g,dKids(g,date),s),tp=s.topic||'—';
   if(s.cancelled){const r=s.cReason?' – '+s.cReason:'';return {body:'Temat: '+tp+'\n\nZajęcia odwołane'+r,html:wrapHtml(`<p style="margin:0"><b>Temat:</b> ${esc(tp)}</p><p style="margin:12px 0 0"><b>Zajęcia odwołane</b>${esc(r)}</p>`)}}
   return {body:'Temat: '+tp+'\n\n'+attTxt(m),html:wrapHtml(`<p style="margin:0"><b>Temat:</b> ${esc(tp)}</p>`+attHtml(m))}}
-function copyBtn(g,date){const k=window._mh.push(copyOf(g,date))-1;return `<button class="btn g lb mcopy" data-a="mailHtml" data-m="${k}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 3h11v14H8zm2 2v10h7V5zM5 7h2v12h9v2H5z"/></svg>Skopiuj treść</button>`}
-function mailActBtn(date,key,pri){const gs=actGs(date,key);if(gs.length<2)return '';return mailBtns(mailAct(date,key),'Mail zbiorczy: '+esc(gBase(gs[0])||'Zajęcia')+' ('+gs.length+' grupy)',pri?'y':'g')}
-function mailDayBtn(date){const keys=[...new Set(dayList(date).filter(g=>gBase(g)&&orgMail(g)).map(g=>gBase(g).toLowerCase()))];const b=keys.map(k=>mailActBtn(date,k)).join('');return b?`<div class="acts mday">${b}</div>`:''}
+function copyAct(date,key){const T=[],H=[];
+  for(const g of actGs(date,key)){const l=S.locations[g.lid]||{},t=slotOn(g,date),hd=(t.start||'')+'–'+(t.end||'')+' · '+[l.name,gName(g)].filter(Boolean).join(' · '),c=copyOf(g,date);
+    T.push(hd+'\n'+c.body);H.push(`<p style="margin:${H.length?18:0}px 0 6px"><b>${esc(hd)}</b></p>`+c.html)}
+  return {body:T.join('\n\n'),html:wrapHtml(H.join(''))}}
+function mailDayBtn(date){const keys=[...new Set(dayList(date).filter(g=>gBase(g)&&orgMail(g)).map(g=>gBase(g).toLowerCase()))].filter(k=>actGs(date,k).length>1);
+  return keys.map(k=>{const gs=actGs(date,k),cp=window._mh.push(copyAct(date,k))-1;
+    return (keys.length>1?`<p class="mlbl">${esc(gBase(gs[0]))} · ${gs.length} grupy</p>`:'')+`<div class="acts mrow mday">${mailBtns(mailAct(date,k),'Wyślij maila','y')}<button class="btn g lb mcopy" data-a="mailHtml" data-m="${cp}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 3h11v14H8zm2 2v10h7V5zM5 7h2v12h9v2H5z"/></svg>Skopiuj treść</button></div>`}).join('')}
 function mailBox(g,date){if(!orgMail(g))return '';return mailBtns(mailFor(g,date),'Wyślij maila','y')}
 function mailDlg(g,date){
   const m=mailFor(g,date),L=mailLinks(m),app=isIOS?L.ios:isAnd?L.android:null;
@@ -680,7 +684,7 @@ function dayCard(g,date){
    <p class="meta" style="margin-top:8px"><b>Temat:</b> ${esc(s?.topic||'—')}</p>
    ${s?'':'<p class="meta">Tego dnia nie zapisano obecności.</p>'}
    <div style="margin-top:6px">${kidList('o_'+g.id+'_'+date,ks.map(k=>{const v=s?.present?.[k.id];const t=ST[v===true?'true':v===false?'false':'u'];return `<div class="kid"><span class="n">${esc(k.name)}</span><span class="st" style="color:var(--${t[1]})">${t[0]}</span></div>`}).join('')||'<p class="meta">Brak dzieci w grupie.</p>','Lista dzieci ('+ks.length+')')}</div>
-   <div class="acts"><button class="btn s g" data-a="edit" data-g="${esc(g.id)}" data-v="${esc(date)}">Popraw obecność</button></div>${s?mailBox(g,date):''}</div>`;
+   <div class="acts"><button class="btn s g" data-a="edit" data-g="${esc(g.id)}" data-v="${esc(date)}">Popraw obecność</button></div></div>`;
 }
 function vObe(){
   if(!groups().length)return '<p class="meta">Brak danych.</p>';
@@ -1143,7 +1147,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='3.0';const BUILD=46;
+const VERSION='3.0';const BUILD=47;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
