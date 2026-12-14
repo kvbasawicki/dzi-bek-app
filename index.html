@@ -183,6 +183,7 @@ html[data-skin=dark] .seg button[aria-selected=true],html[data-skin=dark] .chip.
 .swc{position:relative}.swc i{background:conic-gradient(from 0deg,#ef4444,#eab308,#22c55e,#06b6d4,#3b82f6,#a855f7,#ef4444)}.swc input:checked+i{background:var(--c)}
 .swc input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;min-height:0}
 .chip{cursor:pointer}
+.nokid{color:var(--mut);font-style:italic}
 .htop{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--acc2);font-weight:600;overflow-wrap:anywhere}.htop span{display:block;font-size:12px;font-weight:700;color:var(--mut)}
 .gtop{display:flex;justify-content:flex-end;margin:6px 0 2px}
 .hedit{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--acc);font-weight:700;font-size:13px;padding:4px 2px;min-height:32px}
@@ -640,17 +641,17 @@ function vGrp(){
   return '<div class="dsecs">'+ls.map(L=>{
     const gs=groups(L.id),loose=kidsOf(L.id,null),total=Object.values(S.kids).filter(k=>k.lid===L.id).length,key='G_'+L.id,o=ui.open.has(key);
     const opt=k=>`<select data-a="moveKid" data-k="${esc(k.id)}" aria-label="Grupa dla ${esc(k.name)}"><option value="">nieprzypisane</option>${gs.map(g=>`<option value="${esc(g.id)}"${g.id===k.gid?' selected':''}>${esc(gName(g)||'Zajęcia')}</option>`).join('')}</select>`;
-    const list=ks=>`<div class="klist">${ks.map((k,i)=>`<button class="krow" data-a="kidMenu" data-k="${esc(k.id)}"><span class="kn">${i+1}.</span><span class="n">${esc(k.name)}</span><span class="more" aria-hidden="true">⋯</span></button>`).join('')}</div>`;
+    const list=ks=>!ks.length?'':`<div class="klist">${ks.map((k,i)=>`<button class="krow" data-a="kidMenu" data-k="${esc(k.id)}"><span class="kn">${i+1}.</span><span class="n">${esc(k.name)}</span><span class="more" aria-hidden="true">⋯</span></button>`).join('')}</div>`;
     const grow=(id,title,meta,ks,addG,actName)=>{const gk='GG_'+id,go=ui.open.has(gk);
       return `<div class="grow${go?' on':''}"><button class="ghead" data-a="tog" data-v="${esc(gk)}" aria-expanded="${go}"><span class="gt"><b>${esc(title)}</b>${meta}</span><span class="gc">${ks.length}<small> dzieci</small></span><span class="chev">${go?'Zwiń':'Pokaż'}</span></button>
-       ${go?`<div class="gbody">${addG?`<div class="gtop"><button class="hedit" data-a="editGrp" data-g="${esc(addG)}" aria-label="Godziny i nazwa zajęć"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7z"/></svg>Godziny i nazwa</button></div>`:''}${list(ks)||'<p class="meta">Brak dzieci.</p>'}${addG?`<div class="acts"><button class="btn s y" data-a="kidsEd" data-g="${esc(addG)}">Edytuj grupę</button>${actName!=null?`<button class="btn s g" data-a="addGrp" data-l="${esc(L.id)}" data-n="${esc(actName)}">+ Grupa</button>`:''}</div>${histH(addG)}`:''}</div>`:''}</div>`};
+       ${go?`<div class="gbody">${addG?`<div class="gtop"><button class="hedit" data-a="editGrp" data-g="${esc(addG)}" aria-label="Godziny i nazwa zajęć"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7z"/></svg>Godziny i nazwa</button></div>`:''}${list(ks)||'<p class="meta">Nie dodano jeszcze dzieci.</p>'}${addG?`<div class="acts"><button class="btn s y" data-a="kidsEd" data-g="${esc(addG)}">Edytuj grupę</button>${actName!=null?`<button class="btn s g" data-a="addGrp" data-l="${esc(L.id)}" data-n="${esc(actName)}">+ Grupa</button>`:''}</div>${histH(addG)}`:''}</div>`:''}</div>`};
     const body=o?`<div class="dbody">
       <div class="row" style="justify-content:space-between;align-items:center">${L.note?`<p class="sub" style="margin:0">${esc(L.note)}</p>`:'<span></span>'}<button class="btn s g" data-a="editLoc" data-l="${esc(L.id)}">Edytuj miejsce</button></div>
       <div class="glist">${(()=>{const acts=[];for(const g of [...gs].sort((a,b)=>(a.ord||0)-(b.ord||0))){const k=gBase(g).toLowerCase();let A=acts.find(x=>x.k===k);if(!A)acts.push(A={k,name:gBase(g),gs:[]});A.gs.push(g)}
         return acts.map(A=>{if(A.gs.length===1){const g=A.gs[0];return grow(g.id,A.name||'Zajęcia',ochip(g)+`<small class="gtm">${slots(g).map(s=>`<span>${esc(hrs(s))}</span>`).join('')}</small>`,kidsOf(L.id,g.id),g.id,A.name)}
           const ak='A_'+L.id+'_'+A.k,ao=ui.open.has('GG_'+ak),tot=A.gs.reduce((n,g)=>n+kidsOf(L.id,g.id).length,0);
           return `<div class="grow${ao?' on':''}"><button class="ghead" data-a="tog" data-v="${esc('GG_'+ak)}" aria-expanded="${ao}"><span class="gt"><b>${esc(A.name||'Zajęcia')}</b>${ochip(A.gs[0])}<small class="gtm">${A.gs.map(g=>`<span>Grupa ${gNum(g)}: ${esc(slots(g).map(hrs).join(', '))}</span>`).join('')}</small></span><span class="gc">${tot}<small> dzieci</small></span><span class="chev">${ao?'Zwiń':'Pokaż'}</span></button>
-          ${ao?`<div class="gbody">${A.gs.map(g=>`<div class="sgrp"><div class="sgh"><b>Grupa ${gNum(g)}</b><small>${esc(slots(g).map(hrs).join(' · '))}</small></div><div class="gtop"><button class="hedit" data-a="editGrp" data-g="${esc(g.id)}" aria-label="Godziny i nazwa zajęć"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7z"/></svg>Godziny i nazwa</button></div>${list(kidsOf(L.id,g.id))||'<p class="meta">Brak dzieci.</p>'}<div class="acts"><button class="btn s y" data-a="kidsEd" data-g="${esc(g.id)}">Edytuj grupę</button></div>${histH(g.id)}</div>`).join('')}
+          ${ao?`<div class="gbody">${A.gs.map(g=>`<div class="sgrp"><div class="sgh"><b>Grupa ${gNum(g)}</b><small>${esc(slots(g).map(hrs).join(' · '))}</small></div><div class="gtop"><button class="hedit" data-a="editGrp" data-g="${esc(g.id)}" aria-label="Godziny i nazwa zajęć"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7z"/></svg>Godziny i nazwa</button></div>${list(kidsOf(L.id,g.id))||'<p class="meta">Nie dodano jeszcze dzieci.</p>'}<div class="acts"><button class="btn s y" data-a="kidsEd" data-g="${esc(g.id)}">Edytuj grupę</button></div>${histH(g.id)}</div>`).join('')}
           <div class="acts"><button class="btn s g" data-a="addGrp" data-l="${esc(L.id)}" data-n="${esc(A.name)}">+ Grupa ${esc(A.name)}</button></div></div>`:''}</div>`}).join('')})()}
       ${loose.length?grow('none_'+L.id,'Nieprzypisane dzieci','',loose,''):''}</div>
       ${!gs.length?`<p class="meta">Brak zajęć.</p>`:''}
@@ -660,7 +661,7 @@ function vGrp(){
     return `<button class="lcard${o?' on':''}" data-a="tog" data-v="${esc(key)}" aria-expanded="${o}">
       <span class="lt"><b>${esc(L.name)}</b><span class="chev">${o?'Zwiń':'Rozwiń'}</span></span>
       ${L.school||L.address?`<span class="lp">${L.school?`<span>${esc(L.school)}</span>`:''}${L.address?`<span>${esc(L.address)}</span>`:''}</span>`:''}
-      ${loose.length?`<span class="lm"><span class="warn">${loose.length} ${loose.length===1?'dziecko nieprzypisane':'dzieci nieprzypisanych'}</span></span>`:''}
+      ${!total?`<span class="lm"><span class="nokid">Nie dodano jeszcze dzieci</span></span>`:loose.length?`<span class="lm"><span class="warn">${loose.length} ${loose.length===1?'dziecko nieprzypisane':'dzieci nieprzypisanych'}</span></span>`:''}
     </button>${body}`;
   }).join('')+'</div>';
 }
@@ -727,7 +728,7 @@ function burst(){const b=$('#hrt');if(!b||matchMedia('(prefers-reduced-motion:re
 function checkHearts(){const h=hcfg(),inc=Object.values(S.hearts).filter(x=>x&&x.from!==h.dev&&x.t>(h.seen||0)&&x.t>Date.now()-864e5).sort((a,b)=>b.t-a.t);if(!inc.length)return;
   h.seen=inc[0].t;hsave(h);$('#hovN').textContent=inc[0].name||'Serduszko';$('#hovM').textContent=inc[0].msg||'';const o=$('#hov');o.hidden=false;o.classList.remove('on');void o.offsetWidth;o.classList.add('on');clearTimeout(checkHearts.t);checkHearts.t=setTimeout(()=>o.hidden=true,4500)}
 function kidsDlg(gid){const g=S.groups[gid];if(!g)return;const ks=kidsOf(g.lid,gid);
-  $('#dlg').innerHTML=`<h2>${esc(gLabel(g))}</h2><div class="ked">${ks.map((k,i)=>`<div class="kedr"><span class="kn">${i+1}.</span><input name="n_${esc(k.id)}" value="${esc(k.name)}" aria-label="Imię i nazwisko" autocomplete="off"><input type="hidden" name="d_${esc(k.id)}" value=""><button type="button" class="x" data-a="kedDel" aria-label="Usuń ${esc(k.name)}">✕</button></div>`).join('')||'<p class="meta">Brak dzieci.</p>'}</div>
+  $('#dlg').innerHTML=`<h2>${esc(gLabel(g))}</h2><div class="ked">${ks.map((k,i)=>`<div class="kedr"><span class="kn">${i+1}.</span><input name="n_${esc(k.id)}" value="${esc(k.name)}" aria-label="Imię i nazwisko" autocomplete="off"><input type="hidden" name="d_${esc(k.id)}" value=""><button type="button" class="x" data-a="kedDel" aria-label="Usuń ${esc(k.name)}">✕</button></div>`).join('')||'<p class="meta">Nie dodano jeszcze dzieci.</p>'}</div>
   <label class="f"><span>Dodaj dzieci – każde w nowej linii</span><textarea name="add" rows="3"></textarea></label>
   <div class="row" style="justify-content:flex-end"><button type="button" class="btn g" data-a="close">Anuluj</button><button class="btn y">Zapisz</button></div>`;
   onSave=o=>{let ch=0;for(const k of ks){if(o['d_'+k.id]){del('kids',k.id);ch++;continue}const nm=(o['n_'+k.id]||'').trim();if(nm&&nm!==k.name){put('kids',{...k,name:nm});ch++}}
@@ -1040,7 +1041,7 @@ document.addEventListener('change',e=>{
   else if(t.dataset.a==='moveKid'){const k=S.kids[t.dataset.k];put('kids',{...k,gid:t.value||null})}
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
-const VERSION='3.0';const BUILD=35;
+const VERSION='3.0';const BUILD=36;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
