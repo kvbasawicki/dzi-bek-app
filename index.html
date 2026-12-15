@@ -635,15 +635,16 @@ function mailLinks(m){
 }
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAnd=/Android/i.test(navigator.userAgent);
 const orgMail=g=>{const o=orgOf(g);return !o||o.mail!==false};
+const plG=n=>n+' '+(n===1?'grupa':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'grupy':'grup');
 const actGs=(date,key)=>dayList(date).filter(g=>gBase(g).toLowerCase()===key&&orgMail(g));
 function mailAct(date,key){
   const c=cfg(),gs=actGs(date,key),d=date.slice(8)+'.'+date.slice(5,7)+'.'+date.slice(0,4),an=gBase(gs[0])||'Zajęcia',sign=c.mailFrom||'';
   const tos=[...new Set(gs.map(g=>(orgOf(g)||{}).mailTo||''))];const to=tos.length===1&&tos[0]?tos[0]:c.mailTo;
   const cp=copyAct(date,key);
-  const intro='Dzień dobry,\n\nprzesyłam listy obecności z zajęć '+an+' z dnia '+d+' ('+DAYS[dow(date)-1].toLowerCase()+').';
+  const intro='Dzień dobry,\n\nprzesyłam '+(gs.length>1?'listy':'listę')+' obecności z zajęć '+an+' z dnia '+d+' ('+DAYS[dow(date)-1].toLowerCase()+').';
   const body=intro+'\n\n'+cp.body+(sign?'\n\nPozdrawiam,\n'+sign:'');
   const html=wrapHtml(`<p style="margin:0 0 16px">${txtHtml(intro)}</p>`+cp.html+(sign?`<p style="margin:16px 0 0">Pozdrawiam,<br>${esc(sign)}</p>`:''));
-  return {to,subject:'Obecność '+an+' – '+d+' ('+gs.length+' '+(gs.length<5?'grupy':'grup')+')',body,html}}
+  return {to,subject:'Obecność '+an+' – '+d+(gs.length>1?' ('+plG(gs.length)+')':''),body,html}}
 window._mh=[];
 const lnk=L=>isIOS?L.ios:isAnd?L.android:L.web;
 function mailBtns(m,label,cls){return `<a class="btn ${cls} lb mact" href="${esc(lnk(mailLinks(m)))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm14 2.8-7 4.5-7-4.5V17h14z"/></svg>${label}</a>`}
@@ -654,9 +655,9 @@ function copyAct(date,key){const T=[],H=[];
   for(const g of actGs(date,key)){const l=S.locations[g.lid]||{},t=slotOn(g,date),hd=(t.start||'')+'–'+(t.end||'')+' · '+[l.name,gName(g)].filter(Boolean).join(' · '),c=copyOf(g,date);
     T.push(hd+'\n'+c.body);H.push(`<p style="margin:${H.length?18:0}px 0 6px"><b>${esc(hd)}</b></p>`+c.html)}
   return {body:T.join('\n\n'),html:wrapHtml(H.join(''))}}
-function mailDayBtn(date){const keys=[...new Set(dayList(date).filter(g=>gBase(g)&&orgMail(g)).map(g=>gBase(g).toLowerCase()))].filter(k=>actGs(date,k).length>1);
+function mailDayBtn(date){const keys=[...new Set(dayList(date).filter(g=>gBase(g)&&orgOf(g)&&orgMail(g)).map(g=>gBase(g).toLowerCase()))].filter(k=>actGs(date,k).length);
   return keys.map(k=>{const gs=actGs(date,k),cp=window._mh.push(copyAct(date,k))-1;
-    return (keys.length>1?`<p class="mlbl">${esc(gBase(gs[0]))} · ${gs.length} grupy</p>`:'')+`<div class="acts mrow mday">${mailBtns(mailAct(date,k),'Wyślij maila','y')}<button class="btn g lb mcopy" data-a="mailHtml" data-m="${cp}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 3h11v14H8zm2 2v10h7V5zM5 7h2v12h9v2H5z"/></svg>Skopiuj treść</button></div>`}).join('')}
+    return (keys.length>1?`<p class="mlbl">${esc(gBase(gs[0]))} · ${plG(gs.length)}</p>`:'')+`<div class="acts mrow mday">${mailBtns(mailAct(date,k),'Wyślij maila','y')}<button class="btn g lb mcopy" data-a="mailHtml" data-m="${cp}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 3h11v14H8zm2 2v10h7V5zM5 7h2v12h9v2H5z"/></svg>Skopiuj treść</button></div>`}).join('')}
 function mailBox(g,date){if(!orgMail(g))return '';return mailBtns(mailFor(g,date),'Wyślij maila','y')}
 function mailDlg(g,date){
   const m=mailFor(g,date),L=mailLinks(m),app=isIOS?L.ios:isAnd?L.android:null;
@@ -1142,7 +1143,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='3.0';const BUILD=48;
+const VERSION='4.0';const BUILD=50;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
