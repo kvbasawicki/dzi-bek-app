@@ -634,7 +634,8 @@ function mailLinks(m){
   return {ios:'googlegmail:///co?to='+e(to)+'&'+q,android:'intent:'+to+'?'+q+'#Intent;scheme=mailto;package=com.google.android.gm;end',mailto:'mailto:'+to+'?'+q,web:'https://mail.google.com/mail/?view=cm&fs=1&to='+e(to)+'&su='+e(m.subject)+'&body='+e(m.body)};
 }
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAnd=/Android/i.test(navigator.userAgent);
-const orgMail=g=>{const o=orgOf(g);return !o||o.mail!==false};
+const oMail=o=>typeof o.mailOn==='boolean'?o.mailOn:/edukido/i.test(o.name||'');
+const orgMail=g=>{const o=orgOf(g);return !!o&&oMail(o)};
 const plG=n=>n+' '+(n===1?'grupa':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'grupy':'grup');
 const actGs=(date,key)=>dayList(date).filter(g=>gBase(g).toLowerCase()===key&&orgMail(g));
 function mailAct(date,key){
@@ -655,7 +656,7 @@ function copyAct(date,key){const T=[],H=[];
   for(const g of actGs(date,key)){const l=S.locations[g.lid]||{},t=slotOn(g,date),hd=(t.start||'')+'–'+(t.end||'')+' · '+[l.name,gName(g)].filter(Boolean).join(' · '),c=copyOf(g,date);
     T.push(hd+'\n'+c.body);H.push(`<p style="margin:${H.length?18:0}px 0 6px"><b>${esc(hd)}</b></p>`+c.html)}
   return {body:T.join('\n\n'),html:wrapHtml(H.join(''))}}
-function mailDayBtn(date){const keys=[...new Set(dayList(date).filter(g=>gBase(g)&&orgOf(g)&&orgMail(g)).map(g=>gBase(g).toLowerCase()))].filter(k=>actGs(date,k).length);
+function mailDayBtn(date){const keys=[...new Set(dayList(date).filter(g=>gBase(g)&&orgMail(g)).map(g=>gBase(g).toLowerCase()))].filter(k=>actGs(date,k).length);
   return keys.map(k=>{const gs=actGs(date,k),cp=window._mh.push(copyAct(date,k))-1;
     return (keys.length>1?`<p class="mlbl">${esc(gBase(gs[0]))} · ${plG(gs.length)}</p>`:'')+`<div class="acts mrow mday">${mailBtns(mailAct(date,k),'Wyślij maila','y')}<button class="btn g lb mcopy" data-a="mailHtml" data-m="${cp}"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 3h11v14H8zm2 2v10h7V5zM5 7h2v12h9v2H5z"/></svg>Skopiuj treść</button></div>`}).join('')}
 function mailBox(g,date){if(!orgMail(g))return '';return mailBtns(mailFor(g,date),'Wyślij maila','y')}
@@ -767,8 +768,8 @@ function vOrg(){
 function orgForm(O){const acts=allActs(),map=actMap();
   const tm=TM();form(O?'Edytuj '+tm.fB:'Dodaj '+tm.fB,[{k:'name',l:'Nazwa (np. Edukido)',v:O?.name,r:1},{k:'color',l:'Kolor',t:'colors',v:O?.color||(OCOL.find(c=>!orgsL().some(o=>o.color===c))||OCOL[0])},
     {k:'a_',l:'Rodzaje zajęć',t:'checks',o:acts.map(a=>{const cur=S.orgs[map[a.k]];return [a.k,a.n,O&&map[a.k]===O.id,cur&&(!O||cur.id!==O.id)?'teraz: '+cur.name:'']})},
-    {k:'mail',l:'Wysyłaj maile z obecnością',t:'toggle',v:O?O.mail!==false:true},{k:'mailTo',l:'Adresat maila z obecnością (opcjonalnie, zamiast domyślnego)',v:O?.mailTo}],
-   o=>{const id=O?.id||uid();put('orgs',{...(O||{}),id,name:(o.name||'').trim()||O?.name||tm.f1,color:o.color==='custom'&&HEX.test(o.colorCustom||'')?o.colorCustom:OCOL.includes(o.color)?o.color:(O?.color||OCOL[0]),mail:!!o.mail,mailTo:(o.mailTo||'').trim()});
+    {k:'mail',l:'Wysyłaj maile z obecnością',t:'toggle',v:O?oMail(O):false},{k:'mailTo',l:'Adresat maila z obecnością (opcjonalnie, zamiast domyślnego)',v:O?.mailTo}],
+   o=>{const id=O?.id||uid();put('orgs',{...(O||{}),id,name:(o.name||'').trim()||O?.name||tm.f1,color:o.color==='custom'&&HEX.test(o.colorCustom||'')?o.colorCustom:OCOL.includes(o.color)?o.color:(O?.color||OCOL[0]),mailOn:!!o.mail,mailTo:(o.mailTo||'').trim()});
      setActMap(m=>{for(const a of acts){const on=!!o['a_'+a.k];if(on)m[a.k]=id;else if(m[a.k]===id)m[a.k]=''}});toast('Zapisano')},
    'Usuń '+tm.fB,O&&(()=>ask('Usunąć '+tm.fB+' „'+O.name+'”? Zajęcia zostaną bez '+tm.fD+'.','Usuń',()=>{setActMap(m=>{for(const k in m)if(m[k]===O.id)m[k]=''});del('orgs',O.id)})))}
 const HK='edukido-alt-heart',APP_URL='https://kvbasawicki.github.io/dzi-bek-app/';
@@ -1143,7 +1144,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='4.0';const BUILD=50;
+const VERSION='4.0';const BUILD=51;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
