@@ -786,6 +786,16 @@ async function sendHeart(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw
   for(const x of Object.values(S.hearts))if(x.t<Date.now()-3*864e5)del('hearts',x.id);
   const st=await ntfySend(h.to,(nm||'Serduszko')+' 💜',msg);
   if(st)toast(st===429?'ntfy chwilowo blokuje wysyłanie – spróbuj za kilka minut':st==='off'?'Brak internetu':st==='ntfy'?'Telefon nie łączy się z ntfy.sh':'Nie udało się wysłać powiadomienia ('+st+')')}
+async function ntfyTest(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw kanał');return}const T='https://ntfy.sh/'+encodeURIComponent(h.to),u=n=>T+'/publish?message='+encodeURIComponent('Test '+n)+'&_='+Date.now()+n,R=[];
+  const tr=async(n,f)=>{try{const v=await f();R.push(n+': '+(v||'ok'))}catch(e){R.push(n+': '+(e&&e.message||e))}};
+  await tr(1,async()=>{const r=await fetch(u(1));return 'HTTP '+r.status});
+  await tr(2,async()=>{const r=await fetch(u(2),{referrerPolicy:'no-referrer',credentials:'omit'});return 'HTTP '+r.status});
+  await tr(3,async()=>{await fetch(u(3),{mode:'no-cors',referrerPolicy:'no-referrer',credentials:'omit'});return 'wysłane'});
+  await tr(4,()=>new Promise(r=>{const x=new XMLHttpRequest();x.open('GET',u(4));x.onload=()=>r('HTTP '+x.status);x.onerror=()=>r('błąd');x.send()}));
+  await tr(5,()=>new Promise(r=>{const im=new Image();im.referrerPolicy='no-referrer';im.onload=im.onerror=()=>r('wysłane');im.src=u(5)}));
+  await tr(6,()=>new Promise(r=>{const f=document.createElement('iframe');f.style.cssText='position:fixed;width:1px;height:1px;opacity:0;left:-9px';f.referrerPolicy='no-referrer';f.onload=()=>{r('załadowane');setTimeout(()=>f.remove(),500)};f.src=u(6);document.body.appendChild(f);setTimeout(()=>r('timeout'),6000)}));
+  await tr(7,()=>new Promise(r=>{const ok=navigator.sendBeacon&&navigator.sendBeacon(T,'Test 7');r(ok?'wysłane':'odrzucone')}));
+  try{localStorage.setItem('edukido-alt-hlog','TEST '+new Date().toLocaleTimeString('pl')+' · '+R.join(' · '))}catch(e){}devDlg();setTimeout(()=>{const d=$('#dlg details.fsec:last-of-type');if(d)d.open=true},0);toast('Sprawdź, które „Test N” doszły')}
 async function ntfySend(topic,title,msg){const icon=APP_URL+'icon-192.png',T='https://ntfy.sh/'+encodeURIComponent(topic),L=[];let st='';
   const g=T+'/publish?'+new URLSearchParams({message:msg,title,priority:'4',icon}),done=v=>{try{localStorage.setItem('edukido-alt-hlog',new Date().toLocaleTimeString('pl')+' · '+L.join(' · '))}catch(e){}return v};
   try{const r=await fetch(g,{cache:'no-store'});L.push('GET '+r.status);if(r.ok)return done('');st=r.status}catch(e){L.push('GET błąd: '+(e&&e.message||e));st='sieć'}
@@ -933,7 +943,7 @@ function devDlg(){const d=devCfg();
   ${(()=>{const h=hcfg();return `<details class="fsec"><summary><span>Serduszka 💜</span><small>${TOPIC.test(h.to||'')?'włączone':'wyłączone'}</small></summary><div class="fsb">
   <label class="f"><span>Mój podpis (np. Kuba)</span><input name="hName" value="${esc(h.name)}"></label>
   <label class="f"><span>Wysyłaj do kanału (kanał drugiej osoby)</span><input name="hTo" value="${esc(h.to)}" autocomplete="off"></label>
-  <div class="f"><span>Mój kanał – do subskrypcji w ntfy</span><b class="hme" style="display:block;overflow-wrap:anywhere;font-size:15px">${esc(h.me)}</b><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn s g" data-a="cpTopic">Kopiuj</button><button type="button" class="btn s g" data-a="newTopic">Nowy kanał</button></div></div>
+  <div class="f"><span>Mój kanał – do subskrypcji w ntfy</span><b class="hme" style="display:block;overflow-wrap:anywhere;font-size:15px">${esc(h.me)}</b><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn s g" data-a="cpTopic">Kopiuj</button><button type="button" class="btn s g" data-a="newTopic">Nowy kanał</button><button type="button" class="btn s g" data-a="ntfyTest">Test</button></div></div>
   ${localStorage.getItem('edukido-alt-hlog')?`<p class="sub" style="overflow-wrap:anywhere;font-size:12px">Ostatnia wysyłka: ${esc(localStorage.getItem('edukido-alt-hlog'))}</p>`:''}<div class="row" style="justify-content:flex-end"><button type="button" class="btn y" data-a="saveHeart">Zapisz</button></div></div></details>`})()}
   <h3 class="fh">Kopia danych</h3>
   <textarea id="devJson" rows="3"></textarea>
@@ -1123,6 +1133,7 @@ document.addEventListener('click',e=>{
   else if(a==='kedDel'){const r=b.closest('.kedr'),h=r.querySelector('input[type=hidden]'),on=!h.value;h.value=on?'1':'';r.classList.toggle('off',on);b.textContent=on?'↺':'✕';b.setAttribute('aria-label',on?'Przywróć':'Usuń')}
   else if(a==='saveHeart'){const f=$('#dlg'),h=hcfg();h.name=(f.hName.value||'').trim();h.to=(f.hTo.value||'').trim().replace(/^https?:\/\/ntfy\.sh\//,'');hsave(h);hrtBtn();toast(TOPIC.test(h.to)?'Serduszka włączone':h.to?'Niepoprawna nazwa kanału':'Serduszka wyłączone');devDlg()}
   else if(a==='newTopic'){ask('Utworzyć nowy kanał? Trzeba go potem zasubskrybować w ntfy i wpisać u drugiej osoby.','Utwórz',()=>{const h=hcfg();h.me='dziobek-'+rnd(24);hsave(h);devDlg();setTimeout(()=>{const d=$('#dlg details.fsec:last-of-type');if(d)d.open=true},0);toast('Nowy kanał gotowy – skopiuj go')})}
+  else if(a==='ntfyTest'){ntfyTest()}
   else if(a==='cpTopic'){navigator.clipboard.writeText(hcfg().me).then(()=>toast('Skopiowano'),()=>toast('Zaznacz i skopiuj ręcznie'))}
   else if(a==='editOrg')orgForm(S.orgs[b.dataset.o]);
   else if(a==='assignAct'){const k=b.dataset.k,n=(allActs().find(x=>x.k===k)||{}).n||'';const tm=TM();form('Przypisz: '+n,[{k:'oid',l:'W ramach ('+lc(tm.f1)+')',t:'select',o:[...orgsL().map(o=>[o.id,o.name]),['+','+ dodaj '+tm.fB+'…']],v:orgsL()[0]?.id||'+'},{k:'onew',l:'Nazwa ('+lc(tm.f1)+')',v:'',hid:orgsL().length>0}],o=>{let oid=o.oid;if(oid==='+')oid=(o.onew||'').trim()?newOrg(o.onew):'';if(oid)setActMap(m=>{m[k]=oid})})}
@@ -1154,7 +1165,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='4.0';const BUILD=56;
+const VERSION='4.0';const BUILD=57;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
