@@ -786,13 +786,15 @@ async function sendHeart(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw
   for(const x of Object.values(S.hearts))if(x.t<Date.now()-3*864e5)del('hearts',x.id);
   const st=await ntfySend(h.to,(nm||'Serduszko')+' 💜',msg);
   if(st)toast(st===429?'ntfy chwilowo blokuje wysyłanie – spróbuj za kilka minut':st==='off'?'Brak internetu':st==='ntfy'?'Telefon nie łączy się z ntfy.sh':'Nie udało się wysłać powiadomienia ('+st+')')}
-async function ntfySend(topic,title,msg){const icon=APP_URL+'icon-192.png',T='https://ntfy.sh/'+encodeURIComponent(topic);let st='';
-  const g=T+'/publish?'+new URLSearchParams({message:msg,title,priority:'4',icon});
-  try{const r=await fetch(g,{cache:'no-store'});if(r.ok)return '';st=r.status}catch(e){st='sieć'}
-  if(st===429)return 429;
-  try{const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,title,message:msg,priority:4,icon})});if(r.ok)return '';st=r.status}catch(e){}
-  if(st==='sieć'){try{await fetch(g,{mode:'no-cors',cache:'no-store'});return ''}catch(e){st=navigator.onLine===false?'off':'ntfy'}}
-  return st}
+async function ntfySend(topic,title,msg){const icon=APP_URL+'icon-192.png',T='https://ntfy.sh/'+encodeURIComponent(topic),L=[];let st='';
+  const g=T+'/publish?'+new URLSearchParams({message:msg,title,priority:'4',icon}),done=v=>{try{localStorage.setItem('edukido-alt-hlog',new Date().toLocaleTimeString('pl')+' · '+L.join(' · '))}catch(e){}return v};
+  try{const r=await fetch(g,{cache:'no-store'});L.push('GET '+r.status);if(r.ok)return done('');st=r.status}catch(e){L.push('GET błąd: '+(e&&e.message||e));st='sieć'}
+  if(st===429)return done(429);
+  try{const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,title,message:msg,priority:4,icon})});L.push('POST '+r.status);if(r.ok)return done('');st=r.status}catch(e){L.push('POST błąd: '+(e&&e.message||e))}
+  if(st!=='sieć')return done(st);
+  try{await fetch(g,{mode:'no-cors',cache:'no-store'});L.push('no-cors wysłane');return done('')}catch(e){L.push('no-cors błąd: '+(e&&e.message||e))}
+  const ok=await new Promise(res=>{const im=new Image();const t=setTimeout(()=>res(0),6000);im.onload=im.onerror=()=>{clearTimeout(t);res(1)};im.src=g+'&_='+Date.now()});
+  L.push(ok?'img wysłane (bez potwierdzenia)':'img brak odpowiedzi');return done(ok?'':navigator.onLine===false?'off':'ntfy')}
 function plusFire(){const e=document.createElement('div');e.className='pf';e.textContent='+❤️‍🔥';document.body.appendChild(e);setTimeout(()=>e.remove(),2100)}
 function burst(){const b=$('#hrt');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=b.getBoundingClientRect();
   for(let i=0;i<7;i++){const e=document.createElement('i');e.className='hb';e.textContent='💜';e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top+r.height/2)+'px';e.style.setProperty('--dx',(Math.random()*120-60)+'px');e.style.setProperty('--dy',(-60-Math.random()*90)+'px');e.style.animationDelay=(i*40)+'ms';document.body.appendChild(e);setTimeout(()=>e.remove(),1400)}}
@@ -932,7 +934,7 @@ function devDlg(){const d=devCfg();
   <label class="f"><span>Mój podpis (np. Kuba)</span><input name="hName" value="${esc(h.name)}"></label>
   <label class="f"><span>Wysyłaj do kanału (kanał drugiej osoby)</span><input name="hTo" value="${esc(h.to)}" autocomplete="off"></label>
   <div class="f"><span>Mój kanał – do subskrypcji w ntfy</span><b class="hme" style="display:block;overflow-wrap:anywhere;font-size:15px">${esc(h.me)}</b><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn s g" data-a="cpTopic">Kopiuj</button><button type="button" class="btn s g" data-a="newTopic">Nowy kanał</button></div></div>
-  <div class="row" style="justify-content:flex-end"><button type="button" class="btn y" data-a="saveHeart">Zapisz</button></div></div></details>`})()}
+  ${localStorage.getItem('edukido-alt-hlog')?`<p class="sub" style="overflow-wrap:anywhere;font-size:12px">Ostatnia wysyłka: ${esc(localStorage.getItem('edukido-alt-hlog'))}</p>`:''}<div class="row" style="justify-content:flex-end"><button type="button" class="btn y" data-a="saveHeart">Zapisz</button></div></div></details>`})()}
   <h3 class="fh">Kopia danych</h3>
   <textarea id="devJson" rows="3"></textarea>
   <div class="acts" style="margin-top:0"><button type="button" class="btn g" data-a="devExport">Eksportuj</button><button type="button" class="btn g" data-a="devImport">Importuj</button></div>
@@ -1152,7 +1154,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='4.0';const BUILD=55;
+const VERSION='4.0';const BUILD=56;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
