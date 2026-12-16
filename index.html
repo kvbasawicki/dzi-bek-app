@@ -784,8 +784,15 @@ async function sendHeart(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw
   const msg=HMSG[Math.floor(Math.random()*HMSG.length)],nm=(h.name||'').trim();plusFire();
   put('hearts',{id:uid(),from:h.dev,name:nm,msg,t:Date.now()});
   for(const x of Object.values(S.hearts))if(x.t<Date.now()-3*864e5)del('hearts',x.id);
-  const st=await ntfySend(h.to,(nm||'Serduszko')+' 💜',msg);
-  if(st)toast(st===429?'ntfy chwilowo blokuje wysyłanie – spróbuj za kilka minut':st==='off'?'Brak internetu':st==='ntfy'?'Telefon nie łączy się z ntfy.sh':'Nie udało się wysłać powiadomienia ('+st+')')}
+  const st=syncReady()?await ghPing(h.to,(nm||'Serduszko')+' 💜',msg):await ntfySend(h.to,(nm||'Serduszko')+' 💜',msg);
+  if(st)toast(typeof st==='string'&&st.length>8?'Serduszko nie poszło: '+st:st===429?'ntfy chwilowo blokuje wysyłanie – spróbuj za kilka minut':st==='off'?'Brak internetu':st==='ntfy'?'Telefon nie łączy się z ntfy.sh':'Nie udało się wysłać powiadomienia ('+st+')')}
+async function ghPing(topic,title,msg){const d=devCfg(),url='https://api.github.com/repos/'+d.repo+'/contents/data/ping.json',log=v=>{try{localStorage.setItem('edukido-alt-hlog',new Date().toLocaleTimeString('pl')+' · GitHub: '+v)}catch(e){}};
+  try{const hb=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(topic))),hx=[...hb].map(b=>b.toString(16).padStart(2,'0')).join('');
+    const body=b64e(JSON.stringify({t:Date.now(),h:hx,title,msg,icon:APP_URL+'icon-192.png'},null,1));
+    for(let i=0;i<3;i++){let sha;const g=await fetch(url+'?ref='+encodeURIComponent(d.branch)+'&t='+Date.now(),{headers:ghH(d),cache:'no-store'});if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw ghErr(g);
+      const p=await fetch(url,{method:'PUT',headers:{...ghH(d),'Content-Type':'application/json'},body:JSON.stringify({message:'Serduszko 💜',content:body,branch:d.branch,...(sha?{sha}:{})})});
+      if(p.ok){log('wysłane');return ''}if(p.status!==409&&p.status!==422)throw ghErr(p)}
+    throw new Error('konflikt zapisu')}catch(e){const m=netMsg(e);log(m);return m}}
 async function ntfyTest(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw kanał');return}const T='https://ntfy.sh/'+encodeURIComponent(h.to),u=n=>T+'/publish?message='+encodeURIComponent('Test '+n)+'&_='+Date.now()+n,R=[];
   const tr=async(n,f)=>{try{const v=await f();R.push(n+': '+(v||'ok'))}catch(e){R.push(n+': '+(e&&e.message||e))}};
   await tr(1,async()=>{const r=await fetch(u(1));return 'HTTP '+r.status});
@@ -795,6 +802,7 @@ async function ntfyTest(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw 
   await tr(5,()=>new Promise(r=>{const im=new Image();im.referrerPolicy='no-referrer';im.onload=im.onerror=()=>r('wysłane');im.src=u(5)}));
   await tr(6,()=>new Promise(r=>{const f=document.createElement('iframe');f.style.cssText='position:fixed;width:1px;height:1px;opacity:0;left:-9px';f.referrerPolicy='no-referrer';f.onload=()=>{r('załadowane');setTimeout(()=>f.remove(),500)};f.src=u(6);document.body.appendChild(f);setTimeout(()=>r('timeout'),6000)}));
   await tr(7,()=>new Promise(r=>{const ok=navigator.sendBeacon&&navigator.sendBeacon(T,'Test 7');r(ok?'wysłane':'odrzucone')}));
+  await tr(8,async()=>{const w=window.open(u(8),'_blank');return w?'otwarte':'zablokowane'});
   try{localStorage.setItem('edukido-alt-hlog','TEST '+new Date().toLocaleTimeString('pl')+' · '+R.join(' · '))}catch(e){}devDlg();setTimeout(()=>{const d=$('#dlg details.fsec:last-of-type');if(d)d.open=true},0);toast('Sprawdź, które „Test N” doszły')}
 async function ntfySend(topic,title,msg){const icon=APP_URL+'icon-192.png',T='https://ntfy.sh/'+encodeURIComponent(topic),L=[];let st='';
   const g=T+'/publish?'+new URLSearchParams({message:msg,title,priority:'4',icon}),done=v=>{try{localStorage.setItem('edukido-alt-hlog',new Date().toLocaleTimeString('pl')+' · '+L.join(' · '))}catch(e){}return v};
@@ -1165,7 +1173,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='4.0';const BUILD=57;
+const VERSION='4.0';const BUILD=59;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
