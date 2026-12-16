@@ -1,0 +1,40 @@
+name: Serduszko
+
+on:
+  push:
+    branches: [main]
+    paths: ['data/ping.json']
+
+concurrency:
+  group: serduszko
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Wyślij powiadomienie przez ntfy
+        env:
+          TOPICS: ${{ secrets.NTFY_TOPICS }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/data/ping.json" -o ping.json
+
+          AGE=$(( $(date +%s) - $(jq -r '(.t / 1000) | floor' ping.json) ))
+          if [ "$AGE" -gt 600 ]; then echo "Ping starszy niż 10 min – pomijam"; exit 0; fi
+
+          H=$(jq -r '.h' ping.json)
+          T=""
+          for t in $(printf '%s' "$TOPICS" | tr ',;\r' '   '); do
+            if [ "$(printf '%s' "$t" | sha256sum | cut -d' ' -f1)" = "$H" ]; then T="$t"; fi
+          done
+          if [ -z "$T" ]; then echo "Kanał nie jest wpisany w sekrecie NTFY_TOPICS"; exit 1; fi
+
+          jq -n --arg topic "$T" --slurpfile p ping.json \
+            '{topic:$topic, title:$p[0].title, message:$p[0].msg, priority:4, icon:$p[0].icon}' > body.json
+          curl -fsS -H 'Content-Type: application/json' --data-binary @body.json https://ntfy.sh/ > /dev/null
+          echo "Wysłano"
