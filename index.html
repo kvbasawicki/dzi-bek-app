@@ -786,12 +786,12 @@ async function sendHeart(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw
   for(const x of Object.values(S.hearts))if(x.t<Date.now()-3*864e5)del('hearts',x.id);
   const st=await ntfySend(h.to,(nm||'Serduszko')+' 💜',msg);
   if(st)toast(st===429?'ntfy chwilowo blokuje wysyłanie – spróbuj za kilka minut':st==='off'?'Brak internetu':st==='ntfy'?'Telefon nie łączy się z ntfy.sh':'Nie udało się wysłać powiadomienia ('+st+')')}
-async function ntfySend(topic,title,msg){const icon=APP_URL+'icon-192.png';let st='';
-  try{const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,title,message:msg,priority:4,icon})});if(r.ok)return '';st=r.status}catch(e){st='sieć'}
+async function ntfySend(topic,title,msg){const icon=APP_URL+'icon-192.png',T='https://ntfy.sh/'+encodeURIComponent(topic);let st='';
+  const g=T+'/publish?'+new URLSearchParams({message:msg,title,priority:'4',icon});
+  try{const r=await fetch(g,{cache:'no-store'});if(r.ok)return '';st=r.status}catch(e){st='sieć'}
   if(st===429)return 429;
-  const u='https://ntfy.sh/'+encodeURIComponent(topic)+'?'+new URLSearchParams({title,priority:'4',icon});
-  try{const r=await fetch(u,{method:'POST',body:msg});if(r.ok)return '';st=r.status}catch(e){st=st||'sieć'}
-  if(st==='sieć'){try{await fetch(u,{method:'POST',mode:'no-cors',body:msg});return ''}catch(e){st=navigator.onLine===false?'off':'ntfy'}}
+  try{const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,title,message:msg,priority:4,icon})});if(r.ok)return '';st=r.status}catch(e){}
+  if(st==='sieć'){try{await fetch(g,{mode:'no-cors',cache:'no-store'});return ''}catch(e){st=navigator.onLine===false?'off':'ntfy'}}
   return st}
 function plusFire(){const e=document.createElement('div');e.className='pf';e.textContent='+❤️‍🔥';document.body.appendChild(e);setTimeout(()=>e.remove(),2100)}
 function burst(){const b=$('#hrt');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=b.getBoundingClientRect();
@@ -1152,7 +1152,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='4.0';const BUILD=54;
+const VERSION='4.0';const BUILD=55;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
