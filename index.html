@@ -211,7 +211,7 @@ html[data-skin=dark] .seg button[aria-selected=true],html[data-skin=dark] .chip.
 .hrt{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));z-index:15;width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:#e0559a;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.18);transition:transform .12s}
 html[data-skin=dark] .hrt{color:#ff7fb6;box-shadow:0 8px 20px rgba(0,0,0,.5)}.hrt:active{transform:scale(.9)}
 .pf{position:fixed;right:max(22px,env(safe-area-inset-right));top:50%;z-index:60;pointer-events:none;font:700 34px/1 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#ff5fa2;text-shadow:0 4px 18px rgba(0,0,0,.25);white-space:nowrap;animation:pf 2s ease-out both}
-html[data-skin=dark] .pf{color:#ff8cc0}
+html[data-skin=dark] .pf{color:#ff8cc0}.pfp{background:linear-gradient(0deg,#e3121f 0%,#f2281e 45%,#ff7a1a 85%,#ffb21f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 4px 14px rgba(0,0,0,.25));padding-right:2px}
 @keyframes pf{0%{opacity:0;transform:translateY(45vh)}35%{opacity:1;transform:translateY(-50%)}70%{opacity:1;transform:translateY(-50%)}100%{opacity:0;transform:translateY(calc(-50% - 24px))}}
 @media (prefers-reduced-motion:reduce){.pf{animation:pfr 2s linear both}@keyframes pfr{0%,100%{opacity:0}15%,80%{opacity:1}}}
 .hb{position:fixed;z-index:60;font-style:normal;font-size:22px;pointer-events:none;transform:translate(-50%,-50%);animation:hb 1.2s ease-out both}
@@ -778,10 +778,13 @@ const hcfg=()=>{let h={};try{h=JSON.parse(localStorage.getItem(HK)||'{}')}catch(
 function hsave(h){try{localStorage.setItem(HK,JSON.stringify(h))}catch(e){}}
 const TOPIC=/^[-_A-Za-z0-9]{6,64}$/;
 const HMSG=['Myślę o Tobie 💜','Kocham Cię 💜','Bark Bark 💜','Hej kochanie 💜','Bardzo Cię kocham 💜'];
+function hPick(){const K='edukido-alt-hbag';let b=[],last=-1;try{const o=JSON.parse(localStorage.getItem(K)||'{}');b=(o.b||[]).filter(i=>i<HMSG.length);last=o.l??-1}catch(e){}
+  if(!b.length){b=HMSG.map((_,i)=>i);for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}if(b[0]===last&&b.length>1)b.push(b.shift())}
+  const i=b.shift();try{localStorage.setItem(K,JSON.stringify({b,l:i}))}catch(e){}return HMSG[i]}
 function hrtBtn(){const b=$('#hrt');if(b)b.hidden=!TOPIC.test(hcfg().to||'')}
 let hBusy=0;
 async function sendHeart(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw kanał w Developer Tools');return}if(Date.now()-hBusy<3000)return;hBusy=Date.now();
-  const msg=HMSG[Math.floor(Math.random()*HMSG.length)],nm=(h.name||'').trim();plusFire();
+  const msg=hPick(),nm=(h.name||'').trim();plusFire();
   put('hearts',{id:uid(),from:h.dev,name:nm,msg,t:Date.now()});
   for(const x of Object.values(S.hearts))if(x.t<Date.now()-3*864e5)del('hearts',x.id);
   const st=syncReady()?await ghPing(h.to,(nm||'Serduszko')+' 💜',msg):await ntfySend(h.to,(nm||'Serduszko')+' 💜',msg);
@@ -793,17 +796,6 @@ async function ghPing(topic,title,msg){const d=devCfg(),url='https://api.github.
       const p=await fetch(url,{method:'PUT',headers:{...ghH(d),'Content-Type':'application/json'},body:JSON.stringify({message:'Serduszko 💜',content:body,branch:d.branch,...(sha?{sha}:{})})});
       if(p.ok){log('wysłane');return ''}if(p.status!==409&&p.status!==422)throw ghErr(p)}
     throw new Error('konflikt zapisu')}catch(e){const m=netMsg(e);log(m);return m}}
-async function ntfyTest(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw kanał');return}const T='https://ntfy.sh/'+encodeURIComponent(h.to),u=n=>T+'/publish?message='+encodeURIComponent('Test '+n)+'&_='+Date.now()+n,R=[];
-  const tr=async(n,f)=>{try{const v=await f();R.push(n+': '+(v||'ok'))}catch(e){R.push(n+': '+(e&&e.message||e))}};
-  await tr(1,async()=>{const r=await fetch(u(1));return 'HTTP '+r.status});
-  await tr(2,async()=>{const r=await fetch(u(2),{referrerPolicy:'no-referrer',credentials:'omit'});return 'HTTP '+r.status});
-  await tr(3,async()=>{await fetch(u(3),{mode:'no-cors',referrerPolicy:'no-referrer',credentials:'omit'});return 'wysłane'});
-  await tr(4,()=>new Promise(r=>{const x=new XMLHttpRequest();x.open('GET',u(4));x.onload=()=>r('HTTP '+x.status);x.onerror=()=>r('błąd');x.send()}));
-  await tr(5,()=>new Promise(r=>{const im=new Image();im.referrerPolicy='no-referrer';im.onload=im.onerror=()=>r('wysłane');im.src=u(5)}));
-  await tr(6,()=>new Promise(r=>{const f=document.createElement('iframe');f.style.cssText='position:fixed;width:1px;height:1px;opacity:0;left:-9px';f.referrerPolicy='no-referrer';f.onload=()=>{r('załadowane');setTimeout(()=>f.remove(),500)};f.src=u(6);document.body.appendChild(f);setTimeout(()=>r('timeout'),6000)}));
-  await tr(7,()=>new Promise(r=>{const ok=navigator.sendBeacon&&navigator.sendBeacon(T,'Test 7');r(ok?'wysłane':'odrzucone')}));
-  await tr(8,async()=>{const w=window.open(u(8),'_blank');return w?'otwarte':'zablokowane'});
-  try{localStorage.setItem('edukido-alt-hlog','TEST '+new Date().toLocaleTimeString('pl')+' · '+R.join(' · '))}catch(e){}devDlg();setTimeout(()=>{const d=$('#dlg details.fsec:last-of-type');if(d)d.open=true},0);toast('Sprawdź, które „Test N” doszły')}
 async function ntfySend(topic,title,msg){const icon=APP_URL+'icon-192.png',T='https://ntfy.sh/'+encodeURIComponent(topic),L=[];let st='';
   const g=T+'/publish?'+new URLSearchParams({message:msg,title,priority:'4',icon}),done=v=>{try{localStorage.setItem('edukido-alt-hlog',new Date().toLocaleTimeString('pl')+' · '+L.join(' · '))}catch(e){}return v};
   try{const r=await fetch(g,{cache:'no-store'});L.push('GET '+r.status);if(r.ok)return done('');st=r.status}catch(e){L.push('GET błąd: '+(e&&e.message||e));st='sieć'}
@@ -813,7 +805,7 @@ async function ntfySend(topic,title,msg){const icon=APP_URL+'icon-192.png',T='ht
   try{await fetch(g,{mode:'no-cors',cache:'no-store'});L.push('no-cors wysłane');return done('')}catch(e){L.push('no-cors błąd: '+(e&&e.message||e))}
   const ok=await new Promise(res=>{const im=new Image();const t=setTimeout(()=>res(0),6000);im.onload=im.onerror=()=>{clearTimeout(t);res(1)};im.src=g+'&_='+Date.now()});
   L.push(ok?'img wysłane (bez potwierdzenia)':'img brak odpowiedzi');return done(ok?'':navigator.onLine===false?'off':'ntfy')}
-function plusFire(){const e=document.createElement('div');e.className='pf';e.textContent='+❤️‍🔥';document.body.appendChild(e);setTimeout(()=>e.remove(),2100)}
+function plusFire(){const e=document.createElement('div');e.className='pf';e.innerHTML='<span class="pfp">+</span>❤️‍🔥';document.body.appendChild(e);setTimeout(()=>e.remove(),2100)}
 function burst(){const b=$('#hrt');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=b.getBoundingClientRect();
   for(let i=0;i<7;i++){const e=document.createElement('i');e.className='hb';e.textContent='💜';e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top+r.height/2)+'px';e.style.setProperty('--dx',(Math.random()*120-60)+'px');e.style.setProperty('--dy',(-60-Math.random()*90)+'px');e.style.animationDelay=(i*40)+'ms';document.body.appendChild(e);setTimeout(()=>e.remove(),1400)}}
 function checkHearts(){const h=hcfg(),inc=Object.values(S.hearts).filter(x=>x&&x.from!==h.dev&&x.t>(h.seen||0)&&x.t>Date.now()-864e5).sort((a,b)=>b.t-a.t);if(!inc.length)return;
@@ -951,7 +943,7 @@ function devDlg(){const d=devCfg();
   ${(()=>{const h=hcfg();return `<details class="fsec"><summary><span>Serduszka 💜</span><small>${TOPIC.test(h.to||'')?'włączone':'wyłączone'}</small></summary><div class="fsb">
   <label class="f"><span>Mój podpis (np. Kuba)</span><input name="hName" value="${esc(h.name)}"></label>
   <label class="f"><span>Wysyłaj do kanału (kanał drugiej osoby)</span><input name="hTo" value="${esc(h.to)}" autocomplete="off"></label>
-  <div class="f"><span>Mój kanał – do subskrypcji w ntfy</span><b class="hme" style="display:block;overflow-wrap:anywhere;font-size:15px">${esc(h.me)}</b><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn s g" data-a="cpTopic">Kopiuj</button><button type="button" class="btn s g" data-a="newTopic">Nowy kanał</button><button type="button" class="btn s g" data-a="ntfyTest">Test</button></div></div>
+  <div class="f"><span>Mój kanał – do subskrypcji w ntfy</span><b class="hme" style="display:block;overflow-wrap:anywhere;font-size:15px">${esc(h.me)}</b><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn s g" data-a="cpTopic">Kopiuj</button><button type="button" class="btn s g" data-a="newTopic">Nowy kanał</button></div></div>
   ${localStorage.getItem('edukido-alt-hlog')?`<p class="sub" style="overflow-wrap:anywhere;font-size:12px">Ostatnia wysyłka: ${esc(localStorage.getItem('edukido-alt-hlog'))}</p>`:''}<div class="row" style="justify-content:flex-end"><button type="button" class="btn y" data-a="saveHeart">Zapisz</button></div></div></details>`})()}
   <h3 class="fh">Kopia danych</h3>
   <textarea id="devJson" rows="3"></textarea>
@@ -1141,7 +1133,6 @@ document.addEventListener('click',e=>{
   else if(a==='kedDel'){const r=b.closest('.kedr'),h=r.querySelector('input[type=hidden]'),on=!h.value;h.value=on?'1':'';r.classList.toggle('off',on);b.textContent=on?'↺':'✕';b.setAttribute('aria-label',on?'Przywróć':'Usuń')}
   else if(a==='saveHeart'){const f=$('#dlg'),h=hcfg();h.name=(f.hName.value||'').trim();h.to=(f.hTo.value||'').trim().replace(/^https?:\/\/ntfy\.sh\//,'');hsave(h);hrtBtn();toast(TOPIC.test(h.to)?'Serduszka włączone':h.to?'Niepoprawna nazwa kanału':'Serduszka wyłączone');devDlg()}
   else if(a==='newTopic'){ask('Utworzyć nowy kanał? Trzeba go potem zasubskrybować w ntfy i wpisać u drugiej osoby.','Utwórz',()=>{const h=hcfg();h.me='dziobek-'+rnd(24);hsave(h);devDlg();setTimeout(()=>{const d=$('#dlg details.fsec:last-of-type');if(d)d.open=true},0);toast('Nowy kanał gotowy – skopiuj go')})}
-  else if(a==='ntfyTest'){ntfyTest()}
   else if(a==='cpTopic'){navigator.clipboard.writeText(hcfg().me).then(()=>toast('Skopiowano'),()=>toast('Zaznacz i skopiuj ręcznie'))}
   else if(a==='editOrg')orgForm(S.orgs[b.dataset.o]);
   else if(a==='assignAct'){const k=b.dataset.k,n=(allActs().find(x=>x.k===k)||{}).n||'';const tm=TM();form('Przypisz: '+n,[{k:'oid',l:'W ramach ('+lc(tm.f1)+')',t:'select',o:[...orgsL().map(o=>[o.id,o.name]),['+','+ dodaj '+tm.fB+'…']],v:orgsL()[0]?.id||'+'},{k:'onew',l:'Nazwa ('+lc(tm.f1)+')',v:'',hid:orgsL().length>0}],o=>{let oid=o.oid;if(oid==='+')oid=(o.onew||'').trim()?newOrg(o.onew):'';if(oid)setActMap(m=>{m[k]=oid})})}
@@ -1173,7 +1164,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='4.0';const BUILD=59;
+const VERSION='5.0';const BUILD=62;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
