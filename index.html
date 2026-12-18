@@ -218,7 +218,7 @@ html[data-skin=dark] .pf{color:#ff8cc0}.pfp{background:linear-gradient(0deg,#e31
 @keyframes hb{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2)}}
 .hov{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:rgba(40,16,110,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .hcard{display:grid;justify-items:center;gap:6px;padding:28px 34px;border-radius:24px;background:linear-gradient(180deg,#8f73f7,#5e36de);color:#fff;text-align:center;box-shadow:0 20px 60px rgba(30,10,90,.5)}
-.hcard b{font:800 26px/1.1 Grandstander,"Baloo 2",sans-serif}.hcard p{margin:0;font-size:17px;opacity:.95}
+.hcard small{font-size:12px;opacity:.7;margin-top:2px}.hcard b{font:800 26px/1.1 Grandstander,"Baloo 2",sans-serif}.hcard p{margin:0;font-size:17px;opacity:.95}
 .hbig{font-size:64px;line-height:1}
 .hov.on .hcard{animation:hpop .6s cubic-bezier(.2,.9,.3,1.3) both}.hov.on .hbig{animation:hbeat 1.2s ease-in-out .4s 2}
 @keyframes hpop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
@@ -418,11 +418,11 @@ html[data-skin=dark] .lcard.on,html[data-skin=dark] .dsec[aria-expanded=true],ht
 .ov.open{display:flex}
 .dlg{background:var(--bg);border-radius:18px;padding:18px;width:min(520px,100%);max-height:90vh;overflow:auto;display:grid;gap:12px}
 @media(min-width:600px){.ov{align-items:center}}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast{white-space:pre-line;text-align:center;max-width:86vw;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
 .toast.on{opacity:1}
 </style>
 <div class="ov" id="ov"><form class="dlg" id="dlg"></form></div>
-<div class="toast" id="toast"></div><button class="hrt" id="hrt" hidden aria-label="Wyślij serduszko"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2 0 3.6 1.1 4.3 2.6h2c.7-1.5 2.3-2.6 4.3-2.6 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg></button><div class="hov" id="hov" hidden><div class="hcard"><div class="hbig">💜</div><b id="hovN"></b><p id="hovM"></p></div></div>
+<div class="toast" id="toast"></div><button class="hrt" id="hrt" hidden aria-label="Wyślij serduszko"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2 0 3.6 1.1 4.3 2.6h2c.7-1.5 2.3-2.6 4.3-2.6 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg></button><div class="hov" id="hov" hidden><div class="hcard"><div class="hbig">💜</div><b id="hovN"></b><p id="hovM"></p><small id="hovT"></small></div></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -448,7 +448,7 @@ const ui={rost:null,wz:null,tab:'zaj',gid:null,date:today(),rg:'',rdate:today(),
 let db=null;
 try{const j=JSON.parse(localStorage.getItem('edukido-alt-data')||'null');if(j)for(const c in S)Object.assign(S[c],j[c]||{});}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem('edukido-alt-data',JSON.stringify(S))}catch(e){}};
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms||2200)}
 const TOMB=(()=>{try{return JSON.parse(localStorage.getItem('edukido-alt-tomb')||'{}')}catch(e){return {}}})();
 const saveTomb=()=>{try{localStorage.setItem('edukido-alt-tomb',JSON.stringify(TOMB))}catch(e){}};
 const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
@@ -788,7 +788,7 @@ async function sendHeart(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw
   put('hearts',{id:uid(),from:h.dev,name:nm,msg,t:Date.now()});
   for(const x of Object.values(S.hearts))if(x.t<Date.now()-3*864e5)del('hearts',x.id);
   const st=syncReady()?await ghPing(h.to,(nm||'Serduszko')+' 💜',msg):await ntfySend(h.to,(nm||'Serduszko')+' 💜',msg);
-  if(st)toast(typeof st==='string'&&st.length>8?'Serduszko nie poszło: '+st:st===429?'ntfy chwilowo blokuje wysyłanie – spróbuj za kilka minut':st==='off'?'Brak internetu':st==='ntfy'?'Telefon nie łączy się z ntfy.sh':'Nie udało się wysłać powiadomienia ('+st+')')}
+  if(!st)toast('Wysłano:\n'+msg,3200);else toast(typeof st==='string'&&st.length>8?'Serduszko nie poszło: '+st:st===429?'ntfy chwilowo blokuje wysyłanie – spróbuj za kilka minut':st==='off'?'Brak internetu':st==='ntfy'?'Telefon nie łączy się z ntfy.sh':'Nie udało się wysłać powiadomienia ('+st+')')}
 async function ghPing(topic,title,msg){const d=devCfg(),url='https://api.github.com/repos/'+d.repo+'/contents/data/ping.json',log=v=>{try{localStorage.setItem('edukido-alt-hlog',new Date().toLocaleTimeString('pl')+' · GitHub: '+v)}catch(e){}};
   try{const hb=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(topic))),hx=[...hb].map(b=>b.toString(16).padStart(2,'0')).join('');
     const body=b64e(JSON.stringify({t:Date.now(),h:hx,title,msg,icon:APP_URL+'icon-192.png'},null,1));
@@ -809,7 +809,7 @@ function plusFire(){const e=document.createElement('div');e.className='pf';e.inn
 function burst(){const b=$('#hrt');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=b.getBoundingClientRect();
   for(let i=0;i<7;i++){const e=document.createElement('i');e.className='hb';e.textContent='💜';e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top+r.height/2)+'px';e.style.setProperty('--dx',(Math.random()*120-60)+'px');e.style.setProperty('--dy',(-60-Math.random()*90)+'px');e.style.animationDelay=(i*40)+'ms';document.body.appendChild(e);setTimeout(()=>e.remove(),1400)}}
 function checkHearts(){const h=hcfg(),inc=Object.values(S.hearts).filter(x=>x&&x.from!==h.dev&&x.t>(h.seen||0)&&x.t>Date.now()-864e5).sort((a,b)=>b.t-a.t);if(!inc.length)return;
-  h.seen=inc[0].t;hsave(h);$('#hovN').textContent=inc[0].name||'Serduszko';$('#hovM').textContent=inc[0].msg||'';const o=$('#hov');o.hidden=false;o.classList.remove('on');void o.offsetWidth;o.classList.add('on');clearTimeout(checkHearts.t);checkHearts.t=setTimeout(()=>o.hidden=true,4500)}
+  h.seen=inc[0].t;hsave(h);$('#hovN').textContent=inc[0].name||'Serduszko';$('#hovM').textContent=inc[0].msg||'';{const t=new Date(inc[0].t),n=new Date(),hm=t.toLocaleTimeString('pl',{hour:'2-digit',minute:'2-digit'}),y=new Date(n);y.setDate(n.getDate()-1);$('#hovT').textContent=t.toDateString()===n.toDateString()?hm:t.toDateString()===y.toDateString()?'wczoraj, '+hm:t.toLocaleDateString('pl')+', '+hm}const o=$('#hov');o.hidden=false;o.classList.remove('on');void o.offsetWidth;o.classList.add('on');clearTimeout(checkHearts.t);checkHearts.t=setTimeout(()=>o.hidden=true,4500)}
 const SUBRX=/^(.*\S)\s*[-–]?\s+[-–]?\s*([a-ząćęłńóśźż]{3,})$|^(.*\S)\s*[-–]\s*([a-ząćęłńóśźż]{3,})$/;
 const capF=x=>x?x[0].toUpperCase()+x.slice(1):x;
 function detectSubs(ks){const out=[];for(const k of ks){if(k.sub)continue;const m=String(k.name||'').trim().match(SUBRX);if(!m)continue;const base=(m[1]||m[3]).replace(/[-–\s]+$/,''),w=m[2]||m[4];if(base.split(/\s+/).length<2)continue;out.push({k,base,sub:capF(w)})}return out}
@@ -1164,7 +1164,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='5.0';const BUILD=68;
+const VERSION='5.0';const BUILD=69;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
