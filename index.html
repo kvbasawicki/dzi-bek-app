@@ -25,10 +25,10 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>try{let s=localStorage.getItem('edukido-alt-skin')||'dark';if(s==='classic')s='dark';document.documentElement.dataset.skin=s;}catch(e){document.documentElement.dataset.skin='dark'}</script>
+<script>try{let s=localStorage.getItem('edukido-alt-skin')||'dark';if(s==='classic')s='dark';document.documentElement.dataset.skin=s;if(localStorage.getItem('edukido-alt-splash')==='0')document.documentElement.dataset.nosp='1';}catch(e){document.documentElement.dataset.skin='dark'}</script>
 <style>
 .wm{cursor:pointer}
-#sp{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+[data-nosp] #sp{display:none!important}#sp{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .5s}
 #sp.out{opacity:0;pointer-events:none}
 @keyframes pop{from{opacity:0;transform:scale(.8) rotate(-6deg)}to{opacity:1;transform:rotate(-1deg)}}
 @media (prefers-reduced-motion:reduce){#sp .spo,#sp .spt{animation:none;opacity:1}}
@@ -777,9 +777,9 @@ const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].
 const hcfg=()=>{let h={};try{h=JSON.parse(localStorage.getItem(HK)||'{}')}catch(e){}if(!h.dev||!h.me){h={dev:h.dev||rnd(10),me:h.me||'dziobek-'+rnd(24),name:h.name||'',to:h.to||'',seen:h.seen||Date.now()};hsave(h)}return h};
 function hsave(h){try{localStorage.setItem(HK,JSON.stringify(h))}catch(e){}}
 const TOPIC=/^[-_A-Za-z0-9]{6,64}$/;
-const HMSG=['Myślę o Tobie 💜','Kocham Cię 💜','Bark Bark 💜','Hej kochanie 💜','Bardzo Cię kocham 💜'];
-function hPick(){const K='edukido-alt-hbag';let b=[],last=-1;try{const o=JSON.parse(localStorage.getItem(K)||'{}');b=(o.b||[]).filter(i=>i<HMSG.length);last=o.l??-1}catch(e){}
-  if(!b.length){b=HMSG.map((_,i)=>i);for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}if(b[0]===last&&b.length>1)b.push(b.shift())}
+const HMSG=['Myślę o Tobie 💜','Kocham Cię 💜','Bark Bark 💜','Hej kochanie 💜','Bardzo Cię kocham 💜','Co u Ciebie kochanie? 💜','Tęsknię za Tobą 💜','Jestem przy Tobie 💜','Miau 💜','Nie mogę się doczekać kiedy Cię zobaczę 💜','Miłego dnia skarbie 💜','Pamiętaj o mnie 💜','Pamiętaj, że Cię kocham 💜'];
+function hPick(){const K='edukido-alt-hbag2';let b=[],last=-1;try{const o=JSON.parse(localStorage.getItem(K)||'{}');b=(o.b||[]).filter(i=>i<HMSG.length);last=o.l??-1}catch(e){}
+  if(!b.length){const bk=HMSG.findIndex(m=>/^Bark/.test(m));b=HMSG.map((_,i)=>i).filter(i=>i!==bk);for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}b=b.slice(0,3);if(bk>=0)b.push(bk)}
   const i=b.shift();try{localStorage.setItem(K,JSON.stringify({b,l:i}))}catch(e){}return HMSG[i]}
 function hrtBtn(){const b=$('#hrt');if(b)b.hidden=!TOPIC.test(hcfg().to||'')}
 let hBusy=0;
@@ -1050,10 +1050,10 @@ function applySkin(sk){document.documentElement.dataset.skin=sk;try{localStorage
 function appBar(sk){try{if(window.DziobekApp)DziobekApp.setBar(sk==='dark'?'#121214':'#ffffff',sk==='dark')}catch(x){}}
 try{if(window.DziobekApp)DziobekApp.setBar('#8f73f7',true)}catch(x){}
 const getSkin=()=>document.documentElement.dataset.skin||'dark';
-const setForm=()=>{const c=cfg();form('Ustawienia',[{t:'sec',l:'Wygląd',s:getSkin()==='dark'?'ciemny':'jasny',f:[{k:'skin',l:'Ciemny motyw',t:'toggle',v:getSkin()==='dark'}]},
-  {t:'sec',l:'Mapa',s:c.map?c.region:'wyłączona',f:[{k:'map',l:'Wybór lokalizacji z mapy',t:'select',o:[['1','Włączony'],['0','Wyłączony']],v:c.map?'1':'0'},{k:'region',l:'Nazwa punktu startowego mapy',v:c.region},{k:'center',l:'Współrzędne punktu startowego',v:c.center}]},
+const setForm=()=>{const c=cfg();form('Ustawienia',[{t:'sec',l:'Wygląd',s:getSkin()==='dark'?'ciemny':'jasny',f:[{k:'skin',l:'Ciemny motyw',t:'toggle',v:getSkin()==='dark'},{k:'splash',l:'Animacja na starcie',t:'toggle',v:!document.documentElement.dataset.nosp}]},
+  {t:'sec',l:'Mapa',s:c.map?c.region:'wyłączona',f:[{k:'map',l:'Wybór lokalizacji z mapy',t:'toggle',v:!!c.map},{k:'region',l:'Nazwa punktu startowego mapy',v:c.region},{k:'center',l:'Współrzędne punktu startowego',v:c.center}]},
   {t:'sec',l:'Personalizacja maila',s:c.mailTo||'brak adresata',hint:'Pod treścią automatycznie dołączana jest lista obecności. Możesz użyć: {firma} {grupa} {lokalizacja} {szkola} {adres} {data} {dzien} {godziny} {temat}. Adresata możesz też ustawić osobno dla '+TM().fD+' (menu → '+TM().fN+').',f:[
-  {k:'mailTo',l:'Do (adresy, oddzielone przecinkiem)',v:c.mailTo},{k:'mailFrom',l:'Od (podpis pod mailem)',v:c.mailFrom},{k:'mailSubject',l:'Temat maila',v:c.mailSubject},{k:'mailBody',l:'Treść (przed listą obecności)',t:'area',v:c.mailBody}]}],o=>{applySkin(o.skin?'dark':'white');if(o.center.trim()&&!parseGeo(o.center)){toast('Nie rozpoznano współrzędnych');return}put('settings',{...(S.settings.app||{}),id:'app',map:o.map==='1',region:o.region.trim(),center:o.center.trim(),mailTo:o.mailTo.trim(),mailFrom:o.mailFrom.trim(),mailSubject:o.mailSubject,mailBody:o.mailBody});toast('Zapisano ustawienia')})};
+  {k:'mailTo',l:'Do (adresy, oddzielone przecinkiem)',v:c.mailTo},{k:'mailFrom',l:'Od (podpis pod mailem)',v:c.mailFrom},{k:'mailSubject',l:'Temat maila',v:c.mailSubject},{k:'mailBody',l:'Treść (przed listą obecności)',t:'area',v:c.mailBody}]}],o=>{applySkin(o.skin?'dark':'white');try{if(o.splash){localStorage.removeItem('edukido-alt-splash');delete document.documentElement.dataset.nosp}else{localStorage.setItem('edukido-alt-splash','0');document.documentElement.dataset.nosp='1'}}catch(x){}if(o.center.trim()&&!parseGeo(o.center)){toast('Nie rozpoznano współrzędnych');return}put('settings',{...(S.settings.app||{}),id:'app',map:!!o.map,region:o.region.trim(),center:o.center.trim(),mailTo:o.mailTo.trim(),mailFrom:o.mailFrom.trim(),mailSubject:o.mailSubject,mailBody:o.mailBody});toast('Zapisano ustawienia')})};
 const grpForm=(lid,G,preset)=>form(G?'Edytuj zajęcia':preset?'Nowa grupa – '+preset:'Nowe zajęcia',[{k:'name',l:'Rodzaj zajęć (np. Lego, Kino)',v:G&&!AUTO.test(G.name||'')?G.name:(preset||'')},...orgField(G?G.name:(preset||'')),{t:'days',v:G?slots(G):[]}],
   o=>{const sl=readDays(o);if(!sl.length){toast('Zaznacz co najmniej jeden dzień');return}put('groups',{id:G?.id||uid(),lid,ord:G?.ord||Date.now(),name:(o.name||'').trim(),slots:sl,day:sl[0].day,start:sl[0].start,end:sl[0].end});setActOrg(o.name,o.oid,o.onew)},'Usuń zajęcia',G&&(()=>ask('Usunąć zajęcia „'+gLabel(G)+'”? Dzieci zostaną nieprzypisane.','Usuń',()=>{for(const k of gKids(G.id))put('kids',{...k,gid:null});del('groups',G.id)})));
 
@@ -1164,7 +1164,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='5.0';const BUILD=63;
+const VERSION='5.0';const BUILD=68;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
@@ -1177,7 +1177,7 @@ function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.a
   app.addEventListener('pointercancel',()=>{on=false});
   app.addEventListener('click',e=>{if(swiped){e.stopPropagation();e.preventDefault();swiped=false}},true);
 }
-(function(){const sp=$('#sp');if(!sp)return;const done=()=>{if(sp.classList.contains('out'))return;appBar(document.documentElement.dataset.skin||'dark');sp.classList.add('out');setTimeout(()=>sp.remove(),500)};sp.onclick=done;setTimeout(done,2300)})();
+(function(){const sp=$('#sp');if(!sp)return;if(document.documentElement.dataset.nosp){sp.remove();appBar(document.documentElement.dataset.skin||'dark');return}const done=()=>{if(sp.classList.contains('out'))return;appBar(document.documentElement.dataset.skin||'dark');sp.classList.add('out');setTimeout(()=>sp.remove(),500)};sp.onclick=done;setTimeout(done,2300)})();
 $('#build').textContent=BUILD;$('#ver').textContent='v'+VERSION;
 let devTaps=0,devT=0;
 function menu(o){if(!o){devTaps=0;$('#miDev').hidden=true}if(o){updSyncLbl();const r=$('#burger').getBoundingClientRect();const a=$('#drawer aside');a.style.top=(r.bottom+10)+'px';a.style.right=(innerWidth-r.right)+'px'}$('#drawer').classList.toggle('open',o);$('#burger').setAttribute('aria-expanded',o)}
