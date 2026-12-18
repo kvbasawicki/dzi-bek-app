@@ -787,8 +787,13 @@ async function sendHeart(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw
   const msg=hPick(),nm=(h.name||'').trim();plusFire();
   put('hearts',{id:uid(),from:h.dev,name:nm,msg,t:Date.now()});
   for(const x of Object.values(S.hearts))if(x.t<Date.now()-3*864e5)del('hearts',x.id);
-  const st=syncReady()?await ghPing(h.to,(nm||'Serduszko')+' 💜',msg):await ntfySend(h.to,(nm||'Serduszko')+' 💜',msg);
+  const tt=(nm||'Serduszko')+' 💜';let st=cfg().relayUrl?await relayPing(h.to,tt,msg):'x';if(st)st=syncReady()?await ghPing(h.to,tt,msg):await ntfySend(h.to,tt,msg);
   if(!st)toast('Wysłano:\n'+msg,3200);else toast(typeof st==='string'&&st.length>8?'Serduszko nie poszło: '+st:st===429?'ntfy chwilowo blokuje wysyłanie – spróbuj za kilka minut':st==='off'?'Brak internetu':st==='ntfy'?'Telefon nie łączy się z ntfy.sh':'Nie udało się wysłać powiadomienia ('+st+')')}
+async function relayPing(topic,title,msg){const c=cfg(),log=v=>{try{localStorage.setItem('edukido-alt-hlog',new Date().toLocaleTimeString('pl')+' · Przekaźnik: '+v)}catch(e){}};
+  try{const hb=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(topic))),hx=[...hb].map(b=>b.toString(16).padStart(2,'0')).join('');
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
+    const r=await fetch(c.relayUrl,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','X-Key':c.relayKey||''},body:JSON.stringify({h:hx,title,msg,icon:APP_URL+'icon-192.png'})});clearTimeout(tm);
+    const t=await r.text().catch(()=>'');if(r.ok){log('wysłane');return ''}log(r.status+' '+t);return r.status+''}catch(e){log('błąd: '+(e&&e.message||e));return 'sieć'}}
 async function ghPing(topic,title,msg){const d=devCfg(),url='https://api.github.com/repos/'+d.repo+'/contents/data/ping.json',log=v=>{try{localStorage.setItem('edukido-alt-hlog',new Date().toLocaleTimeString('pl')+' · GitHub: '+v)}catch(e){}};
   try{const hb=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(topic))),hx=[...hb].map(b=>b.toString(16).padStart(2,'0')).join('');
     const body=b64e(JSON.stringify({t:Date.now(),h:hx,title,msg,icon:APP_URL+'icon-192.png'},null,1));
@@ -942,7 +947,7 @@ function devDlg(){const d=devCfg();
   <div class="row" style="justify-content:space-between"><button type="button" class="btn g s" data-a="resetTerms">Przywróć domyślne</button><button type="button" class="btn y" data-a="saveTerms">Zapisz kategorie</button></div></div></details>
   ${(()=>{const h=hcfg();return `<details class="fsec"><summary><span>Serduszka 💜</span><small>${TOPIC.test(h.to||'')?'włączone':'wyłączone'}</small></summary><div class="fsb">
   <label class="f"><span>Mój podpis (np. Kuba)</span><input name="hName" value="${esc(h.name)}"></label>
-  <label class="f"><span>Wysyłaj do kanału (kanał drugiej osoby)</span><input name="hTo" value="${esc(h.to)}" autocomplete="off"></label>
+  <label class="f"><span>Wysyłaj do kanału (kanał drugiej osoby)</span><input name="hTo" value="${esc(h.to)}" autocomplete="off"></label><label class="f"><span>Przekaźnik (adres)</span><input name="hRu" value="${esc(cfg().relayUrl||'')}" placeholder="https://…workers.dev" autocomplete="off" inputmode="url"></label><label class="f"><span>Klucz przekaźnika</span><input name="hRk" value="${esc(cfg().relayKey||'')}" autocomplete="off"></label>
   <div class="f"><span>Mój kanał – do subskrypcji w ntfy</span><b class="hme" style="display:block;overflow-wrap:anywhere;font-size:15px">${esc(h.me)}</b><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn s g" data-a="cpTopic">Kopiuj</button><button type="button" class="btn s g" data-a="newTopic">Nowy kanał</button></div></div>
   ${localStorage.getItem('edukido-alt-hlog')?`<p class="sub" style="overflow-wrap:anywhere;font-size:12px">Ostatnia wysyłka: ${esc(localStorage.getItem('edukido-alt-hlog'))}</p>`:''}<div class="row" style="justify-content:flex-end"><button type="button" class="btn y" data-a="saveHeart">Zapisz</button></div></div></details>`})()}
   <h3 class="fh">Kopia danych</h3>
@@ -1131,7 +1136,7 @@ document.addEventListener('click',e=>{
   else if(a==='subCol'){const r=b.closest('.subr'),h=r.querySelector('input[name^=sc_]'),c=SUBCOL[(SUBCOL.indexOf(h.value)+1)%SUBCOL.length];h.value=c;b.style.setProperty('--c',c)}
   else if(a==='subDel'){const r=b.closest('.subr'),h=r.querySelector('input[name^=sd_]'),on=!h.value;h.value=on?'1':'';r.classList.toggle('off',on);b.textContent=on?'↺':'✕'}
   else if(a==='kedDel'){const r=b.closest('.kedr'),h=r.querySelector('input[type=hidden]'),on=!h.value;h.value=on?'1':'';r.classList.toggle('off',on);b.textContent=on?'↺':'✕';b.setAttribute('aria-label',on?'Przywróć':'Usuń')}
-  else if(a==='saveHeart'){const f=$('#dlg'),h=hcfg();h.name=(f.hName.value||'').trim();h.to=(f.hTo.value||'').trim().replace(/^https?:\/\/ntfy\.sh\//,'');hsave(h);hrtBtn();toast(TOPIC.test(h.to)?'Serduszka włączone':h.to?'Niepoprawna nazwa kanału':'Serduszka wyłączone');devDlg()}
+  else if(a==='saveHeart'){const f=$('#dlg'),h=hcfg();h.name=(f.hName.value||'').trim();h.to=(f.hTo.value||'').trim().replace(/^https?:\/\/ntfy\.sh\//,'');hsave(h);{const ru=(f.hRu.value||'').trim().replace(/\/+$/,''),rk=(f.hRk.value||'').trim(),c=cfg();if(ru!==(c.relayUrl||'')||rk!==(c.relayKey||''))put('settings',{...(S.settings.app||{}),id:'app',relayUrl:ru,relayKey:rk})}hrtBtn();toast(TOPIC.test(h.to)?'Serduszka włączone':h.to?'Niepoprawna nazwa kanału':'Serduszka wyłączone');devDlg()}
   else if(a==='newTopic'){ask('Utworzyć nowy kanał? Trzeba go potem zasubskrybować w ntfy i wpisać u drugiej osoby.','Utwórz',()=>{const h=hcfg();h.me='dziobek-'+rnd(24);hsave(h);devDlg();setTimeout(()=>{const d=$('#dlg details.fsec:last-of-type');if(d)d.open=true},0);toast('Nowy kanał gotowy – skopiuj go')})}
   else if(a==='cpTopic'){navigator.clipboard.writeText(hcfg().me).then(()=>toast('Skopiowano'),()=>toast('Zaznacz i skopiuj ręcznie'))}
   else if(a==='editOrg')orgForm(S.orgs[b.dataset.o]);
@@ -1164,7 +1169,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='5.0';const BUILD=69;
+const VERSION='5.0';const BUILD=70;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
