@@ -84,7 +84,7 @@ body.st #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="hov" hidden><div class="hcard"><div class="big">💜</div><b id="hovN"></b><p id="hovM"></p><small id="hovT"></small></div></div>
 <script>
-const VERSION='1.0',BUILD=10;
+const VERSION='1.0',BUILD=12;
 const GH=/github\.io$/.test(location.hostname),APK=/DziobekApp/.test(navigator.userAgent)&&!!window.DziobekApp;
 const APPS=[
   {id:'pracka',name:'Pracka',src:GH?'../?hub':'apps/pracka/index.html?hub',ac:'#7a5af0',
@@ -102,19 +102,23 @@ function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsj(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 const frames={};
 let cur=null;
-function frame(a){if(frames[a.id])return frames[a.id];const f=document.createElement('iframe');if(a.id==='abelo'&&GH&&!APK)abeloLoad(f);else f.src=a.src;f.title=a.name;f.allow='clipboard-read; clipboard-write; geolocation';f.dataset.id=a.id;$('#apps').appendChild(f);frames[a.id]=f;return f}
-// Abelo z innej domeny ładowane jako dokument huba (ta sama domena), żeby miało pełną pamięć i IndexedDB jak samodzielne
+function frame(a){if(frames[a.id])return frames[a.id];const f=document.createElement('iframe');if(a.id==='abelo'&&GH)abeloLoad(f);else f.src=a.src;f.title=a.name;f.allow='clipboard-read; clipboard-write; geolocation';f.dataset.id=a.id;$('#apps').appendChild(f);frames[a.id]=f;return f}
+// Abelo ładowane jako dokument huba (ta sama domena co hub): pełna pamięć i IndexedDB.
+// Strażnik ABELO_GUARD wstrzymuje wysyłanie do chmury, gdy zapis w pamięci się nie uda albo gdy Abelo
+// próbuje usunąć z chmury 2+ pozycje naraz – awaria pamięci nigdy nie skasuje danych w chmurze.
+const ABELO_GUARD="(function(){var P=window.parent,blocked=false,remote={},sbHdr=null;\nfunction show(m){if(!document.body){setTimeout(function(){show(m)},300);return}var d=document.getElementById('dzg');if(!d){d=document.createElement('div');d.id='dzg';d.style.cssText='position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:99999;background:#b3261e;color:#fff;padding:12px 14px;border-radius:12px;font:14px/1.4 -apple-system,system-ui,sans-serif;text-align:center';document.body.appendChild(d)}d.textContent='Hub wstrzymał wysyłanie zmian Abelo: '+m+' Dane w chmurze są bezpieczne. Zamknij i otwórz aplikację ponownie.'}\nfunction stop(m){blocked=true;try{P.postMessage({dz:1,t:'abelo-guard',m:m},location.origin==='null'?'*':location.origin)}catch(e){}show(m)}\nvar si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{return si.apply(this,arguments)}catch(e){if(String(k).indexOf('sprzedaz-')===0&&!blocked)stop('brak miejsca w pamięci.');throw e}};\nfunction ids(d){if(Array.isArray(d))return d.filter(function(x){return x&&x.id!==undefined}).map(function(x){return String(x.id)});if(d&&typeof d==='object')return Object.keys(d);return null}\nfunction no(){return Promise.resolve(new Response('{\"message\":\"wstrzymane przez hub\"}',{status:503,headers:{'content-type':'application/json'}}))}\nvar F=window.fetch;window.fetch=function(u,o){var url=String(u&&u.url||u),m=String(o&&o.method||'GET').toUpperCase(),self=this,args=arguments;\n if(url.indexOf('/rest/v1/docs')<0)return F.apply(self,args);\n if(o&&o.headers)sbHdr=o.headers;\n var km=url.match(/[?&]key=eq\\.([^&]+)/),key=km?decodeURIComponent(km[1]):null;\n if(m==='PATCH'||m==='POST'){\n  if(blocked)return no();\n  var data;try{var b=JSON.parse(o.body);key=key||b.key;data=b.data}catch(e){return F.apply(self,args)}\n  var nw=ids(data);if(!key||!nw)return F.apply(self,args);\n  var base=url.slice(0,url.indexOf('/rest/v1/docs'));\n  var known=remote[key]?Promise.resolve(remote[key]):F(base+'/rest/v1/docs?select=data&key=eq.'+encodeURIComponent(key),{headers:o.headers}).then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j[0]?ids(j[0].data):[]}).catch(function(){return null});\n  return known.then(function(old){\n   if(old===null){stop('nie udało się sprawdzić danych w chmurze.');return no()}\n   var have={};nw.forEach(function(i){have[i]=1});var gone=old.filter(function(i){return !have[i]});\n   if(gone.length>=2){stop('Abelo chciało usunąć '+gone.length+' pozycji naraz ('+key+').');return no()}\n   return F.apply(self,args).then(function(r){if(r.ok)remote[key]=nw;return r})})}\n return F.apply(self,args).then(function(r){if(r.ok&&key&&url.indexOf('select=data')>=0)r.clone().json().then(function(j){if(j&&j[0])remote[key]=ids(j[0].data)||[]}).catch(function(){});return r})};\n})();";
 async function abeloLoad(f){const U='https://abelopracownia.github.io/abelo-app/';let html='';
   try{const r=await fetch(U+'?t='+Date.now(),{cache:'no-store'});if(r.ok){html=await r.text();try{const c=await caches.open('dz-abelo');await c.put('abelo',new Response(html,{headers:{'content-type':'text/html'}}))}catch(e){}}}catch(e){}
   if(!html)try{const c=await caches.open('dz-abelo'),m=await c.match('abelo');if(m)html=await m.text()}catch(e){}
   if(!html){f.src=U;return}
-  f.srcdoc=html.replace(/<head([^>]*)>/i,'<head$1><base href="'+U+'">')}
+  f.srcdoc=html.replace(/<head([^>]*)>/i,'<head$1><base href="'+U+'"><script>'+ABELO_GUARD+'<\/script>')}
 function paintTop(a){let c=a.top();
   // jasne aplikacje: pasek statusu iOS ma biały tekst, więc tło zostaje ciemne
   if(c==='#ffffff')c='#121214';
   document.documentElement.style.setProperty('--top',c);document.querySelector('meta[name=theme-color]').setAttribute('content',c);
   if(APK)try{const b=a.top();DziobekApp.setBar(b,b!=='#ffffff')}catch(e){}}
-function show(id){const a=APPS.find(x=>x.id===id)||APPS[0];cur=a.id;frame(a);
+let prSeen=false;const prShow=()=>{try{frames.pracka.contentWindow.postMessage({dz:1,t:'show'},location.origin)}catch(e){}};
+function show(id){const a=APPS.find(x=>x.id===id)||APPS[0];cur=a.id;frame(a);if(a.id==='pracka'&&!prSeen){prSeen=true;prShow()}
   for(const k in frames)frames[k].classList.toggle('on',k===a.id);
   document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.id===a.id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
   const t=$('#tabs');t.style.setProperty('--ac',a.ac);t.style.setProperty('--on',a.on||'#fff');
@@ -137,7 +141,10 @@ const heart=()=>{const f=frames.pracka;if(!f||!f.contentWindow){toast('Chwilka, 
   pending=true;plusFire();try{f.contentWindow.postMessage({dz:1,t:'heart'},location.origin)}catch(e){toast('Nie udało się wysłać serduszka')}
   setTimeout(()=>{if(pending){pending=false;toast('Serduszko w drodze…')}},9000)};
 $('#hrt').addEventListener('click',heart);$('#start .sh').addEventListener('click',heart);
-window.addEventListener('message',e=>{if(e.origin!==location.origin||!frames.pracka||e.source!==frames.pracka.contentWindow)return;const d=e.data||{};if(!d.dz)return;
+window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(!d.dz)return;
+  if(d.t==='abelo-guard'){if(frames.abelo&&e.source===frames.abelo.contentWindow)toast('Abelo: wysyłanie zmian wstrzymane – dane w chmurze są bezpieczne',5000);return}
+  if(!frames.pracka||e.source!==frames.pracka.contentWindow)return;
+  if(d.t==='ready'){if(prSeen)prShow();return}
   if(d.t==='sent'){pending=false;toast(d.err?d.err:'Wysłano:\n'+(d.msg||''),d.err?3500:3200)}
   else if(d.t==='busy'){pending=false}
   else if(d.t==='in'){$('#hovN').textContent=d.name||'Serduszko';$('#hovM').textContent=d.msg||'';$('#hovT').textContent=d.when||'';const o=$('#hov');o.hidden=false;clearTimeout(o.h);o.h=setTimeout(()=>o.hidden=true,6000)}});
