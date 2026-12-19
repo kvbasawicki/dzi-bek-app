@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dzióbek</title>
+<meta name="claude:search" content="Podgląd huba Dzióbek: jedna aplikacja z dolnym paskiem do przełączania między trzema aplikacjami (Pracka, Abelo, Słownik) i przyciskiem serduszka. Ciemny pasek z kolorową pigułką aktywnej zakładki.">
+<meta name="theme-color" content="#121214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dzióbek">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.ico?v=3" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=3">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0b0d;overflow:hidden;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh}
+#top{height:env(safe-area-inset-top,0px);flex:none;background:var(--top,#121214);transition:background .2s}
+#apps{position:relative;flex:1;min-height:0;background:var(--top,#121214)}
+#apps iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;visibility:hidden;background:transparent}
+#apps iframe.on{visibility:visible}
+#bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left));background:#0b0b0d;border-top:1px solid #1f1f24}
+#hrt{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid #2a2a31;background:#1a1a1f;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .15s}
+#hrt:active{transform:scale(.9)}
+#hrt svg{width:24px;height:24px}
+#tabs{flex:1;display:flex;gap:4px;background:#17171b;border:1px solid #24242a;border-radius:999px;padding:4px}
+.tab{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;font-size:14px!important;border:0;border-radius:999px;background:transparent;color:#9b99a8;font:600 13px/1 -apple-system,system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s;padding:0 6px;white-space:nowrap}
+.tab svg{width:18px;height:18px;flex:none}
+.tab.on{background:var(--ac);color:var(--on,#fff)}
+.tab span{overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);background:#1f1f25;color:#fff;border:1px solid #33333b;padding:10px 16px;border-radius:14px;font-size:14px;line-height:1.35;text-align:center;white-space:pre-line;max-width:86vw;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.pf{position:fixed;right:max(22px,env(safe-area-inset-right));top:50%;z-index:60;pointer-events:none;font:700 34px/1 -apple-system,system-ui,sans-serif;white-space:nowrap;animation:pf 2s ease-out both}
+.pfp{background:linear-gradient(0deg,#e3121f 0%,#f2281e 45%,#ff7a1a 85%,#ffb21f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-right:2px}
+@keyframes pf{0%{opacity:0;transform:translateY(45vh)}35%{opacity:1;transform:translateY(-50%)}75%{opacity:1;transform:translateY(-50%)}100%{opacity:0;transform:translateY(-70%)}}
+#hov{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:rgba(40,16,110,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#hov[hidden]{display:none}
+.hcard{display:grid;justify-items:center;gap:6px;padding:28px 34px;border-radius:24px;background:linear-gradient(180deg,#8f73f7,#5e36de);color:#fff;text-align:center;box-shadow:0 20px 60px rgba(30,10,90,.5);animation:hpop .6s cubic-bezier(.2,.9,.3,1.3) both;max-width:84vw}
+.hcard .big{font-size:52px;line-height:1}
+.hcard b{font:800 26px/1.1 -apple-system,system-ui,sans-serif}
+.hcard p{margin:0;font-size:17px;opacity:.95}
+.hcard small{font-size:12px;opacity:.7;margin-top:2px}
+@keyframes hpop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:scale(1)}}
+#start{position:fixed;inset:0;z-index:40;background:#111113;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top,0px) max(28px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 22px) max(28px,env(safe-area-inset-left))}
+#start[hidden]{display:none}
+#start .col{width:100%;max-width:300px;margin:auto 0;animation:sq .7s ease-out both}
+#start .q{margin:0 0 20px;color:#f4f2fa;font:400 19px/1.22 'Instrument Serif',Georgia,serif}
+#start .q em{color:#b9a6ff}
+#start .tl{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid #1f1f25;padding:14px 1px;color:#ecebf3;font:400 12.5px/1 Manrope,-apple-system,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;text-align:left}
+#start .tl:last-of-type{border-bottom:1px solid #1f1f25}
+#start .tl:active{opacity:.6}
+#start .tl i{width:5px;height:5px;border-radius:50%;flex:none}
+#start .tl b{margin-left:auto;color:#4d4b57;font-weight:400;font-size:12px}
+#start .sh{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #27272e;background:none;display:grid;place-items:center;cursor:pointer;padding:0;animation:sq .7s .15s ease-out both}
+#start .sh:active{transform:scale(.92)}
+#start .sh svg{width:18px;height:18px}
+body.st #bar{display:none}
+body.st #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+@keyframes sq{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pf,.hcard,#start .col,#start .sh{animation:none}}
+</style>
+</head>
+<body class="st">
+<div id="top"></div>
+<div id="apps"></div>
+<nav id="bar">
+  <button id="hrt" aria-label="Wyślij serduszko"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff8cc0" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.8 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg></button>
+  <div id="tabs" role="tablist"></div>
+</nav>
+<div id="start">
+  <div class="col">
+    <div class="q" id="sq"></div>
+    <button class="tl" data-go="pracka"><i style="background:#7a5af0"></i>Pracka<b>›</b></button>
+    <button class="tl" data-go="abelo"><i style="background:#c9a15a"></i>Abelo<b>›</b></button>
+    <button class="tl" data-go="slownik"><i style="background:#e9e6f5"></i>Słowniczek<b>›</b></button>
+  </div>
+  <button class="sh" aria-label="Wyślij serduszko"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff8cc0" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.8 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg></button>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="hov" hidden><div class="hcard"><div class="big">💜</div><b id="hovN"></b><p id="hovM"></p><small id="hovT"></small></div></div>
+<script>
+const VERSION='1.0',BUILD=7;
+const GH=/github\.io$/.test(location.hostname),APK=/DziobekApp/.test(navigator.userAgent)&&!!window.DziobekApp;
+const APPS=[
+  {id:'pracka',name:'Pracka',src:GH?'../?hub':'apps/pracka/index.html?hub',ac:'#7a5af0',
+   top:()=>ls('edukido-alt-skin')==='white'?'#ffffff':'#121214',
+   icon:'<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>'},
+  {id:'abelo',name:'Abelo',src:APK?'abelo/':GH?'https://abelopracownia.github.io/abelo-app/':'apps/abelo.html',ac:'#c9a15a',on:'#1a140a',
+   top:()=>ls('sprzedaz-style')==='classic'?'#ffffff':'#14120f',
+   icon:'<path d="M6 8h12l-1 12H7L6 8zM9 8V7a3 3 0 0 1 6 0v1"/>'},
+  {id:'slownik',name:'Słowniczek',src:GH?'../../dictionary-app/':'apps/slownik.html',ac:'#6c4cf5',
+   top:()=>{const t=lsj('kds-theme');return t==='light'?'#ffffff':'#0E0B14'},
+   icon:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM5 17a3 3 0 0 1 3-3h11"/>'}
+];
+const $=s=>document.querySelector(s);
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsj(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+const frames={};
+let cur=null;
+function frame(a){if(frames[a.id])return frames[a.id];const f=document.createElement('iframe');f.src=a.src;f.title=a.name;f.allow='clipboard-read; clipboard-write; geolocation';f.dataset.id=a.id;$('#apps').appendChild(f);frames[a.id]=f;return f}
+function paintTop(a){let c=a.top();
+  // jasne aplikacje: pasek statusu iOS ma biały tekst, więc tło zostaje ciemne
+  if(c==='#ffffff')c='#121214';
+  document.documentElement.style.setProperty('--top',c);document.querySelector('meta[name=theme-color]').setAttribute('content',c);
+  if(APK)try{const b=a.top();DziobekApp.setBar(b,b!=='#ffffff')}catch(e){}}
+function show(id){const a=APPS.find(x=>x.id===id)||APPS[0];cur=a.id;frame(a);
+  for(const k in frames)frames[k].classList.toggle('on',k===a.id);
+  document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.id===a.id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  const t=$('#tabs');t.style.setProperty('--ac',a.ac);t.style.setProperty('--on',a.on||'#fff');
+  paintTop(a);try{localStorage.setItem('dziobek-hub-tab',a.id)}catch(e){}}
+$('#tabs').innerHTML=APPS.map(a=>`<button class="tab" role="tab" data-id="${a.id}"><span>${a.name}</span></button>`).join('');
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(b.dataset.id)});
+// Pracka zawsze ładowana na starcie – wysyła serduszka i odbiera przychodzące
+frame(APPS[0]);
+// Ekran startowy – przy każdym uruchomieniu (po zamknięciu aplikacji); minimalizacja go nie pokazuje
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+{const X='<em>'+pick(['Kochanie','Skarbie','Pysiu','Dzióbku','Gwiazdko'])+'</em>';
+ $('#sq').innerHTML=pick([`Co dzisiaj robimy,<br>${X}?`,`Jakie plany na dzisiaj,<br>${X}?`,`Hej ${X},<br>co robimy?`,`Jak tam, ${X}?<br>Co robimy?`])}
+if(APK)try{DziobekApp.setBar('#121214',true)}catch(e){}
+$('#start').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;$('#start').hidden=true;document.body.classList.remove('st');show(b.dataset.go)});
+
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms||2400)}
+function plusFire(){const e=document.createElement('div');e.className='pf';e.innerHTML='<span class="pfp">+</span>❤️‍🔥';document.body.appendChild(e);setTimeout(()=>e.remove(),2100)}
+let pending=false;
+const heart=()=>{const f=frames.pracka;if(!f||!f.contentWindow){toast('Chwilka, ładuję Prackę…');return}
+  pending=true;plusFire();try{f.contentWindow.postMessage({dz:1,t:'heart'},location.origin)}catch(e){toast('Nie udało się wysłać serduszka')}
+  setTimeout(()=>{if(pending){pending=false;toast('Serduszko w drodze…')}},9000)};
+$('#hrt').addEventListener('click',heart);$('#start .sh').addEventListener('click',heart);
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!frames.pracka||e.source!==frames.pracka.contentWindow)return;const d=e.data||{};if(!d.dz)return;
+  if(d.t==='sent'){pending=false;toast(d.err?d.err:'Wysłano:\n'+(d.msg||''),d.err?3500:3200)}
+  else if(d.t==='busy'){pending=false}
+  else if(d.t==='in'){$('#hovN').textContent=d.name||'Serduszko';$('#hovM').textContent=d.msg||'';$('#hovT').textContent=d.when||'';const o=$('#hov');o.hidden=false;clearTimeout(o.h);o.h=setTimeout(()=>o.hidden=true,6000)}});
+$('#hov').addEventListener('click',()=>{$('#hov').hidden=true});
+// Android (APK): zdjęcia z natywnego wyboru trafiają do Abelo, przycisk Wstecz obsługuje otwartą zakładkę
+window.__hubNativePhoto=(k,u)=>{try{const w=frames.abelo&&frames.abelo.contentWindow;if(w&&w.__nativePhoto){w.__nativePhoto(k,u);return 1}}catch(e){}return 0};
+window.__hubBack=()=>{if(!$('#hov').hidden){$('#hov').hidden=true;return 1}
+  if(!$('#start').hidden)return 0;
+  try{const w=frames[cur]&&frames[cur].contentWindow,d=w&&w.document;
+    if(cur==='pracka'&&d){if(d.querySelector('#ov.open,#drawer.open')){d.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));return 1}const b=d.querySelector('.back .lnk');if(b){b.click();return 1}}
+    if(cur==='abelo'&&d){const o=d.querySelectorAll('.ov');if(o.length){o[o.length-1].remove();return 1}const b=d.getElementById('bk');if(b&&b.style.display!=='none'){b.click();return 1}}
+    if(cur==='slownik'&&w&&w.__back&&w.__back())return 1}catch(e){}
+  if(cur!=='pracka'){show('pracka');return 1}return 0};
+</script>
+</body>
+</html>

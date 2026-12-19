@@ -25,10 +25,10 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>try{let s=localStorage.getItem('edukido-alt-skin')||'dark';if(s==='classic')s='dark';document.documentElement.dataset.skin=s;if(localStorage.getItem('edukido-alt-splash')==='0')document.documentElement.dataset.nosp='1';}catch(e){document.documentElement.dataset.skin='dark'}</script>
+<script>try{let s=localStorage.getItem('edukido-alt-skin')||'dark';if(s==='classic')s='dark';document.documentElement.dataset.skin=s;if(localStorage.getItem('edukido-alt-splash')==='0')document.documentElement.dataset.nosp='1';if(/[?&]hub\b/.test(location.search)&&window.parent!==window){document.documentElement.dataset.hub='1';document.documentElement.dataset.nosp='1'}}catch(e){document.documentElement.dataset.skin='dark'}</script>
 <style>
 .wm{cursor:pointer}
-[data-nosp] #sp{display:none!important}#sp{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .5s}
+[data-nosp] #sp{display:none!important}[data-hub] #hrt,[data-hub] #hov{display:none!important}#sp{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .5s}
 #sp.out{opacity:0;pointer-events:none}
 @keyframes pop{from{opacity:0;transform:scale(.8) rotate(-6deg)}to{opacity:1;transform:rotate(-1deg)}}
 @media (prefers-reduced-motion:reduce){#sp .spo,#sp .spt{animation:none;opacity:1}}
@@ -783,12 +783,15 @@ function hPick(){const K='edukido-alt-hbag2';let b=[],last=-1;try{const o=JSON.p
   const i=b.shift();try{localStorage.setItem(K,JSON.stringify({b,l:i}))}catch(e){}return HMSG[i]}
 function hrtBtn(){const b=$('#hrt');if(b)b.hidden=!TOPIC.test(hcfg().to||'')}
 let hBusy=0;
-async function sendHeart(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw kanał w Developer Tools');return}if(Date.now()-hBusy<3000)return;hBusy=Date.now();
-  const msg=hPick(),nm=(h.name||'').trim();plusFire();
+const HUB=document.documentElement.dataset.hub==='1',hubPost=m=>{if(HUB)try{parent.postMessage({dz:1,...m},location.origin)}catch(e){}};
+window.addEventListener('message',e=>{if(!HUB||e.origin!==location.origin||e.source!==parent)return;const d=e.data||{};if(d.dz&&d.t==='heart')sendHeart()});
+async function sendHeart(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw kanał w Developer Tools');hubPost({t:'sent',err:'Ustaw kanał w Dzióbek Pracka → Developer Tools'});return}if(Date.now()-hBusy<3000){hubPost({t:'busy'});return}hBusy=Date.now();
+  const msg=hPick(),nm=(h.name||'').trim();if(!HUB)plusFire();
   put('hearts',{id:uid(),from:h.dev,name:nm,msg,t:Date.now()});
   for(const x of Object.values(S.hearts))if(x.t<Date.now()-3*864e5)del('hearts',x.id);
   const tt=(nm||'Serduszko')+' 💜';let st=cfg().relayUrl?await relayPing(h.to,tt,msg):'x';if(st)st=syncReady()?await ghPing(h.to,tt,msg):await ntfySend(h.to,tt,msg);
-  if(!st)toast('Wysłano:\n'+msg,3200);else toast(typeof st==='string'&&st.length>8?'Serduszko nie poszło: '+st:st===429?'ntfy chwilowo blokuje wysyłanie – spróbuj za kilka minut':st==='off'?'Brak internetu':st==='ntfy'?'Telefon nie łączy się z ntfy.sh':'Nie udało się wysłać powiadomienia ('+st+')')}
+  const er=st?(typeof st==='string'&&st.length>8?'Serduszko nie poszło: '+st:st===429?'ntfy chwilowo blokuje wysyłanie – spróbuj za kilka minut':st==='off'?'Brak internetu':st==='ntfy'?'Telefon nie łączy się z ntfy.sh':'Nie udało się wysłać powiadomienia ('+st+')'):'';
+  if(HUB)hubPost({t:'sent',msg,err:er});else if(!st)toast('Wysłano:\n'+msg,3200);else toast(er)}
 async function relayPing(topic,title,msg){const c=cfg(),log=v=>{try{localStorage.setItem('edukido-alt-hlog',new Date().toLocaleTimeString('pl')+' · Przekaźnik: '+v)}catch(e){}};
   try{const hb=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(topic))),hx=[...hb].map(b=>b.toString(16).padStart(2,'0')).join('');
     const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
@@ -814,7 +817,7 @@ function plusFire(){const e=document.createElement('div');e.className='pf';e.inn
 function burst(){const b=$('#hrt');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=b.getBoundingClientRect();
   for(let i=0;i<7;i++){const e=document.createElement('i');e.className='hb';e.textContent='💜';e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.top+r.height/2)+'px';e.style.setProperty('--dx',(Math.random()*120-60)+'px');e.style.setProperty('--dy',(-60-Math.random()*90)+'px');e.style.animationDelay=(i*40)+'ms';document.body.appendChild(e);setTimeout(()=>e.remove(),1400)}}
 function checkHearts(){const h=hcfg(),inc=Object.values(S.hearts).filter(x=>x&&x.from!==h.dev&&x.t>(h.seen||0)&&x.t>Date.now()-864e5).sort((a,b)=>b.t-a.t);if(!inc.length)return;
-  h.seen=inc[0].t;hsave(h);$('#hovN').textContent=inc[0].name||'Serduszko';$('#hovM').textContent=inc[0].msg||'';{const t=new Date(inc[0].t),n=new Date(),hm=t.toLocaleTimeString('pl',{hour:'2-digit',minute:'2-digit'}),y=new Date(n);y.setDate(n.getDate()-1);$('#hovT').textContent=t.toDateString()===n.toDateString()?hm:t.toDateString()===y.toDateString()?'wczoraj, '+hm:t.toLocaleDateString('pl')+', '+hm}const o=$('#hov');o.hidden=false;o.classList.remove('on');void o.offsetWidth;o.classList.add('on');clearTimeout(checkHearts.t);checkHearts.t=setTimeout(()=>o.hidden=true,4500)}
+  h.seen=inc[0].t;hsave(h);$('#hovN').textContent=inc[0].name||'Serduszko';$('#hovM').textContent=inc[0].msg||'';{const t=new Date(inc[0].t),n=new Date(),hm=t.toLocaleTimeString('pl',{hour:'2-digit',minute:'2-digit'}),y=new Date(n);y.setDate(n.getDate()-1);$('#hovT').textContent=t.toDateString()===n.toDateString()?hm:t.toDateString()===y.toDateString()?'wczoraj, '+hm:t.toLocaleDateString('pl')+', '+hm}hubPost({t:'in',name:inc[0].name||'Serduszko',msg:inc[0].msg||'',when:$('#hovT').textContent});const o=$('#hov');o.hidden=false;o.classList.remove('on');void o.offsetWidth;o.classList.add('on');clearTimeout(checkHearts.t);checkHearts.t=setTimeout(()=>o.hidden=true,4500)}
 const SUBRX=/^(.*\S)\s*[-–]?\s+[-–]?\s*([a-ząćęłńóśźż]{3,})$|^(.*\S)\s*[-–]\s*([a-ząćęłńóśźż]{3,})$/;
 const capF=x=>x?x[0].toUpperCase()+x.slice(1):x;
 function detectSubs(ks){const out=[];for(const k of ks){if(k.sub)continue;const m=String(k.name||'').trim().match(SUBRX);if(!m)continue;const base=(m[1]||m[3]).replace(/[-–\s]+$/,''),w=m[2]||m[4];if(base.split(/\s+/).length<2)continue;out.push({k,base,sub:capF(w)})}return out}
@@ -1052,8 +1055,8 @@ async function devCheck(){const d=devForm(),out=$('#devOut');
   }catch(e){out.textContent=netMsg(e)}
 }
 function applySkin(sk){document.documentElement.dataset.skin=sk;try{localStorage.setItem('edukido-alt-skin',sk)}catch(x){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=sk==='dark'?'#121214':'#ffffff';appBar(sk)}
-function appBar(sk){try{if(window.DziobekApp)DziobekApp.setBar(sk==='dark'?'#121214':'#ffffff',sk==='dark')}catch(x){}}
-try{if(window.DziobekApp)DziobekApp.setBar('#8f73f7',true)}catch(x){}
+function appBar(sk){try{if(window.DziobekApp&&!document.documentElement.dataset.hub)DziobekApp.setBar(sk==='dark'?'#121214':'#ffffff',sk==='dark')}catch(x){}}
+try{if(window.DziobekApp&&!document.documentElement.dataset.hub)DziobekApp.setBar('#8f73f7',true)}catch(x){}
 const getSkin=()=>document.documentElement.dataset.skin||'dark';
 const setForm=()=>{const c=cfg();form('Ustawienia',[{t:'sec',l:'Wygląd',s:getSkin()==='dark'?'ciemny':'jasny',f:[{k:'skin',l:'Ciemny motyw',t:'toggle',v:getSkin()==='dark'},{k:'splash',l:'Animacja na starcie',t:'toggle',v:!document.documentElement.dataset.nosp}]},
   {t:'sec',l:'Mapa',s:c.map?c.region:'wyłączona',f:[{k:'map',l:'Wybór lokalizacji z mapy',t:'toggle',v:!!c.map},{k:'region',l:'Nazwa punktu startowego mapy',v:c.region},{k:'center',l:'Współrzędne punktu startowego',v:c.center}]},
@@ -1169,7 +1172,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='5.0';const BUILD=70;
+const VERSION='5.0';const BUILD=72;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
