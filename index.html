@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Dzióbek Pracka</title>
-<link rel="manifest" href="manifest.webmanifest?v=3"><link rel="icon" href="favicon.ico?v=3" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3"><link rel="apple-touch-icon" sizes="180x180" id="ati" href="apple-touch-icon.png?v=3"><meta name="theme-color" content="#121214"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dzióbek">
-<meta name="claude:search" content="Dzióbek Pracka – dziennik zajęć instruktora: kalendarz tygodniowy zajęć, lista obecności, tematy, grupy dzieci i lokalizacje szkół z mapą. Ciemny lub jasny motyw, przyjazny na telefonie. Dziennik zajęć, lista obecności, planer grup.">
+<title>Pracka</title>
+<link rel="manifest" href="manifest.webmanifest?v=3"><link rel="icon" href="favicon.ico?v=3" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3"><link rel="apple-touch-icon" sizes="180x180" id="ati" href="apple-touch-icon.png?v=3"><meta name="theme-color" content="#121214"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pracka">
+<meta name="claude:search" content="Pracka – dziennik zajęć instruktora: kalendarz tygodniowy zajęć, lista obecności, tematy, grupy dzieci i lokalizacje szkół z mapą. Ciemny lub jasny motyw, przyjazny na telefonie. Dziennik zajęć, lista obecności, planer grup.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700&family=Grandstander:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -227,7 +227,7 @@ html[data-skin=dark] .pf{color:#ff8cc0}.pfp{background:linear-gradient(0deg,#e31
 </style>
 </head>
 <body>
-<div id="sp"><div class="sph" aria-hidden="true"><i></i><i></i><i></i></div><div class="spo" role="img" aria-label="Dzióbek Pracka"></div><div class="spt">Dzióbek Pracka</div></div>
+<div id="sp"><div class="sph" aria-hidden="true"><i></i><i></i><i></i></div><div class="spo" role="img" aria-label="Pracka"></div><div class="spt">Pracka</div></div>
 <style>
 .top{background:var(--card);padding:14px max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(27,37,96,.06)}
 .wm{display:flex;align-items:center;gap:12px;margin:0}
@@ -240,7 +240,7 @@ nav button{flex:1 0 auto;min-height:44px;border:0;border-radius:12px;background:
 nav button{border-radius:99px}nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
 main{max-width:760px;margin:0 auto;padding:18px max(4vw,14px) calc(150px + env(safe-area-inset-bottom))}
 </style>
-<header class="top"><h1 class="wm" data-a="tab" data-v="zaj"><span class="wmo" aria-hidden="true"></span><span class="wmn">Dzióbek Pracka</span></h1><span id="sync" hidden></span><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></header>
+<header class="top"><h1 class="wm" data-a="tab" data-v="zaj"><span class="wmo" aria-hidden="true"></span><span class="wmn">Pracka</span></h1><span id="sync" hidden></span><button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button></header>
 <style>
 .burger{width:46px;height:46px;border:2px solid var(--line);border-radius:6px;background:var(--card);display:grid;place-content:center;gap:5px;align-self:center}
 .burger span{display:block;width:20px;height:3px;border-radius:2px;background:var(--ink)}
@@ -258,7 +258,7 @@ main{max-width:760px;margin:0 auto;padding:18px max(4vw,14px) calc(150px + env(s
 </style>
 <div class="drawer" id="drawer"><div class="bg" data-a="menuClose"></div><aside role="dialog" aria-label="Menu">
 <button class="mi" id="miWiz" data-a="wizard">+ Dodaj placówkę</button><button class="mi" data-a="tab" data-v="obe">Historia</button><button class="mi" id="miLok" data-a="tab" data-v="lok">Placówki</button><button class="mi" id="miOrg" data-a="tab" data-v="org">Firmy</button><button class="mi" data-a="settings">Ustawienia</button><button class="mi" id="miDev" data-a="dev" hidden>Developer Tools</button>
-<div class="foot">Dzióbek Pracka <b id="ver"></b><br>Build <b id="build"></b><br><span id="syncLbl"></span></div></aside></div>
+<div class="foot">Pracka <b id="ver"></b><br>Build <b id="build"></b><br><span id="syncLbl"></span></div></aside></div>
 <div class="studs" aria-hidden="true"></div>
 
 <style>
@@ -447,6 +447,14 @@ const parseGeo=t=>{t=String(t||'');let m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)
 const ui={rost:null,wz:null,tab:'zaj',gid:null,date:today(),rg:'',rdate:today(),open:new Set(),extra:false};
 let db=null;
 try{const j=JSON.parse(localStorage.getItem('edukido-alt-data')||'null');if(j)for(const c in S)Object.assign(S[c],j[c]||{});}catch(e){}
+const expText=()=>JSON.stringify({app:'edukido-alt',build:BUILD,exported:new Date().toISOString(),data:{locations:S.locations,groups:S.groups,kids:S.kids,sessions:S.sessions,settings:S.settings,orgs:S.orgs}},null,1);
+function impText(t){let j;try{j=JSON.parse(t)}catch(e){toast('To nie jest poprawny plik danych');return}const d=j&&j.data;if(!d||!d.groups){toast('Brak danych dziennika w pliku');return}ask('Zaimportować dane? Istniejące wpisy o tych samych ID zostaną nadpisane.','Importuj',()=>{let n=0;merging=true;try{for(const c of ['locations','groups','kids','sessions','settings','orgs'])for(const o of Object.values(d[c]||{})){if(o&&o.id){put(c,o);n++}}}finally{merging=false}render();toast('Zaimportowano: '+n)})}
+async function expFile(){const t=expText(),n='dziobek-pracka-'+today()+'.json';
+  try{if(window.AndroidBridge&&AndroidBridge.exportText){AndroidBridge.exportText(n,t);return}}catch(e){}
+  if(window.DziobekApp){try{await navigator.clipboard.writeText(t);toast('To APK nie zapisuje plików – kopia skopiowana do schowka',3500)}catch(e){toast('To APK nie zapisuje plików')}return}
+  try{const f=new File([t],n,{type:'application/json'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:n});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(new Blob([t],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Pobrano '+n,2600)}
+document.addEventListener('change',e=>{const i=e.target;if(i&&i.id==='impIn'&&i.files&&i.files[0]){const r=new FileReader();r.onload=()=>impText(String(r.result||''));r.readAsText(i.files[0])}});
 const saveLocal=()=>{try{localStorage.setItem('edukido-alt-data',JSON.stringify(S))}catch(e){}};
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms||2200)}
 const TOMB=(()=>{try{return JSON.parse(localStorage.getItem('edukido-alt-tomb')||'{}')}catch(e){return {}}})();
@@ -785,7 +793,7 @@ function hrtBtn(){const b=$('#hrt');if(b)b.hidden=!TOPIC.test(hcfg().to||'')}
 let hBusy=0;
 const HUB=document.documentElement.dataset.hub==='1',hubPost=m=>{if(HUB)try{parent.postMessage({dz:1,...m},location.origin)}catch(e){}};
 window.addEventListener('message',e=>{if(!HUB||e.origin!==location.origin||e.source!==parent)return;const d=e.data||{};if(d.dz&&d.t==='heart')sendHeart()});
-async function sendHeart(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw kanał w Developer Tools');hubPost({t:'sent',err:'Ustaw kanał w Dzióbek Pracka → Developer Tools'});return}if(Date.now()-hBusy<3000){hubPost({t:'busy'});return}hBusy=Date.now();
+async function sendHeart(){const h=hcfg();if(!TOPIC.test(h.to||'')){toast('Ustaw kanał w Developer Tools');hubPost({t:'sent',err:'Ustaw kanał w Pracka → Developer Tools'});return}if(Date.now()-hBusy<3000){hubPost({t:'busy'});return}hBusy=Date.now();
   const msg=hPick(),nm=(h.name||'').trim();if(!HUB)plusFire();
   put('hearts',{id:uid(),from:h.dev,name:nm,msg,t:Date.now()});
   for(const x of Object.values(S.hearts))if(x.t<Date.now()-3*864e5)del('hearts',x.id);
@@ -955,7 +963,7 @@ function devDlg(){const d=devCfg();
   ${localStorage.getItem('edukido-alt-hlog')?`<p class="sub" style="overflow-wrap:anywhere;font-size:12px">Ostatnia wysyłka: ${esc(localStorage.getItem('edukido-alt-hlog'))}</p>`:''}<div class="row" style="justify-content:flex-end"><button type="button" class="btn y" data-a="saveHeart">Zapisz</button></div></div></details>`})()}
   <h3 class="fh">Kopia danych</h3>
   <textarea id="devJson" rows="3"></textarea>
-  <div class="acts" style="margin-top:0"><button type="button" class="btn g" data-a="devExport">Eksportuj</button><button type="button" class="btn g" data-a="devImport">Importuj</button></div>
+  <div class="acts" style="margin-top:0"><button type="button" class="btn g" data-a="devExport">Eksportuj</button><button type="button" class="btn g" data-a="devImport">Importuj</button><button type="button" class="btn g" data-a="expFile">Plik .json</button></div>
   <h3 class="fh">Testy</h3>
   <div class="acts" style="margin-top:0"><button type="button" class="btn g" style="color:var(--no);border-color:var(--no)" data-a="devWipe">Usuń wszystkie dane</button></div>
   <div class="row" style="justify-content:flex-end"><button type="button" class="btn g" data-a="close">Zamknij</button></div>`;
@@ -1061,7 +1069,8 @@ const getSkin=()=>document.documentElement.dataset.skin||'dark';
 const setForm=()=>{const c=cfg();form('Ustawienia',[{t:'sec',l:'Wygląd',s:getSkin()==='dark'?'ciemny':'jasny',f:[{k:'skin',l:'Ciemny motyw',t:'toggle',v:getSkin()==='dark'},{k:'splash',l:'Animacja na starcie',t:'toggle',v:!document.documentElement.dataset.nosp}]},
   {t:'sec',l:'Mapa',s:c.map?c.region:'wyłączona',f:[{k:'map',l:'Wybór lokalizacji z mapy',t:'toggle',v:!!c.map},{k:'region',l:'Nazwa punktu startowego mapy',v:c.region},{k:'center',l:'Współrzędne punktu startowego',v:c.center}]},
   {t:'sec',l:'Personalizacja maila',s:c.mailTo||'brak adresata',hint:'Pod treścią automatycznie dołączana jest lista obecności. Możesz użyć: {firma} {grupa} {lokalizacja} {szkola} {adres} {data} {dzien} {godziny} {temat}. Adresata możesz też ustawić osobno dla '+TM().fD+' (menu → '+TM().fN+').',f:[
-  {k:'mailTo',l:'Do (adresy, oddzielone przecinkiem)',v:c.mailTo},{k:'mailFrom',l:'Od (podpis pod mailem)',v:c.mailFrom},{k:'mailSubject',l:'Temat maila',v:c.mailSubject},{k:'mailBody',l:'Treść (przed listą obecności)',t:'area',v:c.mailBody}]}],o=>{applySkin(o.skin?'dark':'white');try{if(o.splash){localStorage.removeItem('edukido-alt-splash');delete document.documentElement.dataset.nosp}else{localStorage.setItem('edukido-alt-splash','0');document.documentElement.dataset.nosp='1'}}catch(x){}if(o.center.trim()&&!parseGeo(o.center)){toast('Nie rozpoznano współrzędnych');return}put('settings',{...(S.settings.app||{}),id:'app',map:!!o.map,region:o.region.trim(),center:o.center.trim(),mailTo:o.mailTo.trim(),mailFrom:o.mailFrom.trim(),mailSubject:o.mailSubject,mailBody:o.mailBody});toast('Zapisano ustawienia')})};
+  {k:'mailTo',l:'Do (adresy, oddzielone przecinkiem)',v:c.mailTo},{k:'mailFrom',l:'Od (podpis pod mailem)',v:c.mailFrom},{k:'mailSubject',l:'Temat maila',v:c.mailSubject},{k:'mailBody',l:'Treść (przed listą obecności)',t:'area',v:c.mailBody}]},
+  {t:'sec',l:'Kopia danych',s:'plik .json',f:[{t:'html',v:'<div class="acts" style="margin-top:0"><button type="button" class="btn g" data-a="expFile">Eksportuj do pliku</button><button type="button" class="btn g" data-a="impFile">Importuj z pliku</button></div><input type="file" id="impIn" accept=".json,application/json" hidden>'}]}],o=>{applySkin(o.skin?'dark':'white');try{if(o.splash){localStorage.removeItem('edukido-alt-splash');delete document.documentElement.dataset.nosp}else{localStorage.setItem('edukido-alt-splash','0');document.documentElement.dataset.nosp='1'}}catch(x){}if(o.center.trim()&&!parseGeo(o.center)){toast('Nie rozpoznano współrzędnych');return}put('settings',{...(S.settings.app||{}),id:'app',map:!!o.map,region:o.region.trim(),center:o.center.trim(),mailTo:o.mailTo.trim(),mailFrom:o.mailFrom.trim(),mailSubject:o.mailSubject,mailBody:o.mailBody});toast('Zapisano ustawienia')})};
 const grpForm=(lid,G,preset)=>form(G?'Edytuj zajęcia':preset?'Nowa grupa – '+preset:'Nowe zajęcia',[{k:'name',l:'Rodzaj zajęć (np. Lego, Kino)',v:G&&!AUTO.test(G.name||'')?G.name:(preset||'')},...orgField(G?G.name:(preset||'')),{t:'days',v:G?slots(G):[]}],
   o=>{const sl=readDays(o);if(!sl.length){toast('Zaznacz co najmniej jeden dzień');return}put('groups',{id:G?.id||uid(),lid,ord:G?.ord||Date.now(),name:(o.name||'').trim(),slots:sl,day:sl[0].day,start:sl[0].start,end:sl[0].end});setActOrg(o.name,o.oid,o.onew)},'Usuń zajęcia',G&&(()=>ask('Usunąć zajęcia „'+gLabel(G)+'”? Dzieci zostaną nieprzypisane.','Usuń',()=>{for(const k of gKids(G.id))put('kids',{...k,gid:null});del('groups',G.id)})));
 
@@ -1101,8 +1110,10 @@ document.addEventListener('click',e=>{
   else if(a==='devCreds'){close();setTimeout(()=>setupDlg(true),50)}
   else if(a==='devSync')syncNow(false,devForm());
   else if(a==='devUpdate'){location.replace(location.pathname+'?v='+Date.now()+location.hash)}
-  else if(a==='devExport'){const t=JSON.stringify({app:'edukido-alt',build:BUILD,exported:new Date().toISOString(),data:{locations:S.locations,groups:S.groups,kids:S.kids,sessions:S.sessions,settings:S.settings,orgs:S.orgs}});$('#devJson').value=t;navigator.clipboard.writeText(t).then(()=>toast('Skopiowano kopię danych'),()=>toast('Zaznacz i skopiuj tekst ręcznie'))}
-  else if(a==='devImport'){let j;try{j=JSON.parse($('#devJson').value)}catch(e){toast('To nie jest poprawny plik danych');return}const d=j&&j.data;if(!d||!d.groups){toast('Brak danych dziennika w tekście');return}ask('Zaimportować dane? Istniejące wpisy o tych samych ID zostaną nadpisane.','Importuj',()=>{let n=0;merging=true;try{for(const c of ['locations','groups','kids','sessions','settings','orgs'])for(const o of Object.values(d[c]||{})){if(o&&o.id){put(c,o);n++}}}finally{merging=false}render();toast('Zaimportowano: '+n)})}
+  else if(a==='devExport'){const t=expText();$('#devJson').value=t;navigator.clipboard.writeText(t).then(()=>toast('Skopiowano kopię danych'),()=>toast('Zaznacz i skopiuj tekst ręcznie'))}
+  else if(a==='devImport'){impText($('#devJson').value)}
+  else if(a==='expFile'){expFile()}
+  else if(a==='impFile'){const i=$('#impIn');if(i){i.value='';i.click()}}
   else if(a==='sub'){const s=$('#sub'),o=s.hidden;s.hidden=!o;b.setAttribute('aria-expanded',o)}
   else if(a==='wizard'){menu(false);ui.wz={step:0,lid:'',loc:{},name:'',kids:'',slots:[]};wizard()}
   else if(a==='wzBack'){wzRead();ui.wz.step--;wizard()}
@@ -1172,7 +1183,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='5.0';const BUILD=73;
+const VERSION='5.0';const BUILD=75;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
