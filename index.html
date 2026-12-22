@@ -99,8 +99,8 @@ html[data-skin] #sp{background:radial-gradient(75% 45% at 50% 42%,rgba(190,170,2
 @keyframes hrt{0%{opacity:0;transform:translateY(16px) rotate(45deg) scale(.6)}35%{opacity:.95}100%{opacity:0;transform:translateY(-30px) rotate(45deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.sph{display:none}}
 html[data-skin] #sp{background:#2a1a10;display:block}
-#sp .spi{position:absolute;inset:0;background:url(splash.webp) center 40%/cover no-repeat;animation:spz 2.8s cubic-bezier(.2,.7,.3,1) both}
-#sp .spb{position:absolute;inset:-40px;background:url(splash.webp) center/cover no-repeat;filter:blur(28px) brightness(.75);display:none}
+#sp .spi{position:absolute;inset:0;background:url(splash.webp?v=77) center 40%/cover no-repeat;animation:spz 2.8s cubic-bezier(.2,.7,.3,1) both}
+#sp .spb{position:absolute;inset:-40px;background:url(splash.webp?v=77) center/cover no-repeat;filter:blur(28px) brightness(.75);display:none}
 @media (min-aspect-ratio:3/4){#sp .spb{display:block}#sp .spi{background-size:contain;background-position:center}}
 #sp>i{position:absolute;bottom:-30px;left:var(--x);font:normal var(--s)/1 -apple-system,system-ui,sans-serif;color:#ff8cc0;opacity:0;text-shadow:0 2px 10px rgba(120,20,60,.35);animation:spu 2.3s ease-out var(--d) both}
 @keyframes spz{0%{opacity:0;transform:scale(1.1)}22%{opacity:1}100%{opacity:1;transform:scale(1)}}
@@ -1191,7 +1191,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='5.0';const BUILD=76;
+const VERSION='5.0';const BUILD=77;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
