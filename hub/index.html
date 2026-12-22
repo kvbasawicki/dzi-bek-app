@@ -13,9 +13,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500&display=swap" rel="stylesheet">
-<link rel="icon" href="favicon.ico?v=4" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=4">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4">
+<link rel="icon" href="favicon.ico?v=5" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=5">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--pg,#111113);overflow:hidden;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
@@ -51,11 +51,17 @@ body{display:flex;flex-direction:column;height:100dvh}
 #start .col{width:100%;max-width:330px;margin:auto 0;animation:sq .7s ease-out both}
 #start .q{margin:0 0 26px;color:#f4f2fa;font:400 26px/1.18 'Instrument Serif',Georgia,serif}
 #start .q em{color:#b9a6ff}
-#start .tl{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid #1f1f25;padding:17px 2px;color:#ecebf3;font:400 15.5px/1 Manrope,-apple-system,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;text-align:left}
-#start .tl:last-of-type{border-bottom:1px solid #1f1f25}
-#start .tl:active{opacity:.6}
-#start .tl i{width:7px;height:7px;border-radius:50%;flex:none}
-#start .tl b{margin-left:auto;color:#4d4b57;font-weight:400;font-size:16px}
+#start .tl{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 10px;padding:12px;border-radius:22px;border:1px solid var(--bd);background:var(--bg);color:#f1eff7;cursor:pointer;text-align:left;font:inherit;transition:transform .15s;animation:sq .6s ease-out both}
+#start .tl:nth-of-type(1){--bg:#1b1730;--bd:#2c2550;animation-delay:.06s}
+#start .tl:nth-of-type(2){--bg:#1b1812;--bd:#352c1d;animation-delay:.13s}
+#start .tl:nth-of-type(3){--bg:#1a1624;--bd:#2c2640;animation-delay:.2s}
+#start .tl:active{transform:scale(.97)}
+#start .tl img{width:70px;height:70px;border-radius:18px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);flex:none;object-fit:cover}
+#start .tl span{display:flex;flex-direction:column;gap:4px;min-width:0}
+#start .tl strong{font:600 18px/1.1 Manrope,-apple-system,system-ui,sans-serif;letter-spacing:.01em}
+#start .tl:nth-of-type(2) strong{color:#e2bf7e}
+#start .tl small{font:400 12.5px/1.2 Manrope,-apple-system,system-ui,sans-serif;color:#8e8a9c}
+#start .tl b{margin-left:auto;color:#4d4b57;font-weight:400;font-size:18px}
 #start .sh{flex:none;width:62px;height:62px;border-radius:50%;border:1px solid #27272e;background:none;display:grid;place-items:center;cursor:pointer;padding:0;animation:sq .7s .15s ease-out both}
 #start .sh:active{transform:scale(.92)}
 #start .sh svg{width:27px;height:27px}
@@ -84,16 +90,16 @@ body.st #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div id="start">
   <div class="col">
     <div class="q" id="sq"></div>
-    <button class="tl" data-go="pracka"><i style="background:#7a5af0"></i>Pracka<b>›</b></button>
-    <button class="tl" data-go="abelo"><i style="background:#c9a15a"></i>Abelo<b>›</b></button>
-    <button class="tl" data-go="slownik"><i style="background:#e9e6f5"></i>Słowniczek<b>›</b></button>
+    <button class="tl" data-go="pracka"><img src="ic-pracka.webp" alt=""><span><strong>Pracka</strong></span><b>›</b></button>
+    <button class="tl" data-go="abelo"><img src="ic-abelo.webp" alt=""><span><strong>Abelo</strong></span><b>›</b></button>
+    <button class="tl" data-go="slownik"><img src="ic-slownik.webp" alt=""><span><strong>Słowniczek</strong></span><b>›</b></button>
   </div>
   <button class="sh" aria-label="Wyślij serduszko"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff8cc0" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.8 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg></button>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="hov" hidden><div class="hcard"><div class="big">💜</div><b id="hovN"></b><p id="hovM"></p><small id="hovT"></small></div></div>
 <script>
-const VERSION='1.0',BUILD=17;
+const VERSION='1.0',BUILD=22;
 const GH=/github\.io$/.test(location.hostname),APK=/DziobekApp/.test(navigator.userAgent)&&!!window.DziobekApp;
 const APPS=[
   {id:'pracka',name:'Pracka',src:GH?'../?hub&v='+Date.now():'apps/pracka/index.html?hub',ac:'#7a5af0',
