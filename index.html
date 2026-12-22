@@ -98,6 +98,14 @@ html[data-skin] #sp{background:radial-gradient(75% 45% at 50% 42%,rgba(190,170,2
 .sph i:nth-child(1){--s:24px;--x:12%;--y:17%;--d:.5s}.sph i:nth-child(2){--s:34px;--x:76%;--y:20%;--d:.75s}.sph i:nth-child(3){--s:18px;--x:82%;--y:40%;--d:1s}
 @keyframes hrt{0%{opacity:0;transform:translateY(16px) rotate(45deg) scale(.6)}35%{opacity:.95}100%{opacity:0;transform:translateY(-30px) rotate(45deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.sph{display:none}}
+html[data-skin] #sp{background:#2a1a10;display:block}
+#sp .spi{position:absolute;inset:0;background:url(splash.webp) center 40%/cover no-repeat;animation:spz 2.8s cubic-bezier(.2,.7,.3,1) both}
+#sp .spb{position:absolute;inset:-40px;background:url(splash.webp) center/cover no-repeat;filter:blur(28px) brightness(.75);display:none}
+@media (min-aspect-ratio:3/4){#sp .spb{display:block}#sp .spi{background-size:contain;background-position:center}}
+#sp>i{position:absolute;bottom:-30px;left:var(--x);font:normal var(--s)/1 -apple-system,system-ui,sans-serif;color:#ff8cc0;opacity:0;text-shadow:0 2px 10px rgba(120,20,60,.35);animation:spu 2.3s ease-out var(--d) both}
+@keyframes spz{0%{opacity:0;transform:scale(1.1)}22%{opacity:1}100%{opacity:1;transform:scale(1)}}
+@keyframes spu{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:.95}100%{opacity:0;transform:translateY(-60vh) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){#sp .spi,#sp>i{animation:none}}
 .wmo{flex:none;width:50px;height:50px;border-radius:50%;background:var(--owl) 50% 120%/auto 104% no-repeat,linear-gradient(180deg,#987cff,#623ae2);box-shadow:0 2px 8px rgba(60,30,140,.25)}
 .wmn{font:800 23px/1.1 Grandstander,"Baloo 2",sans-serif;letter-spacing:.01em;color:var(--ink);white-space:nowrap}
 html[data-skin] .wm{gap:10px;align-items:center}
@@ -227,7 +235,7 @@ html[data-skin=dark] .pf{color:#ff8cc0}.pfp{background:linear-gradient(0deg,#e31
 </style>
 </head>
 <body>
-<div id="sp"><div class="sph" aria-hidden="true"><i></i><i></i><i></i></div><div class="spo" role="img" aria-label="Pracka"></div><div class="spt">Pracka</div></div>
+<div id="sp" role="img" aria-label="Pracka"><div class="spb"></div><div class="spi"></div><i style="--x:12%;--s:22px;--d:.35s">♥</i><i style="--x:30%;--s:16px;--d:.7s">♥</i><i style="--x:52%;--s:26px;--d:.5s">♥</i><i style="--x:70%;--s:18px;--d:.95s">♥</i><i style="--x:86%;--s:24px;--d:.6s">♥</i><i style="--x:42%;--s:14px;--d:1.15s">♥</i></div>
 <style>
 .top{background:var(--card);padding:14px max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(27,37,96,.06)}
 .wm{display:flex;align-items:center;gap:12px;margin:0}
@@ -1183,7 +1191,7 @@ document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)retu
   if(bef){if(row.nextElementSibling!==bef){box.insertBefore(row,bef);drag.moved=true}}else if(sib.length&&sib[sib.length-1].nextElementSibling!==row){sib[sib.length-1].after(row);drag.moved=true}},{passive:false});
 const dragEnd=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.row.classList.remove('drg');if(d.moved){saveOrder(d.box);if(navigator.vibrate)try{navigator.vibrate(10)}catch(x){}}render()};
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
-const VERSION='5.0';const BUILD=75;
+const VERSION='5.0';const BUILD=76;
 function slideAnim(sel,dir){const el=document.querySelector(sel);if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;el.classList.remove('sl-l','sl-r');void el.offsetWidth;el.classList.add(dir>0?'sl-l':'sl-r')}
 function goWeek(dir){ui.date=addDays(ui.date,7*dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.days',dir);slideAnim('.dayl',dir)}
 function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.att=null;render();slideAnim('.dayl',dir)}
@@ -1196,7 +1204,7 @@ function goDay(dir){ui.date=addDays(ui.date,dir);ui.gid=null;ui.extra=false;ui.a
   app.addEventListener('pointercancel',()=>{on=false});
   app.addEventListener('click',e=>{if(swiped){e.stopPropagation();e.preventDefault();swiped=false}},true);
 }
-(function(){const sp=$('#sp');if(!sp)return;if(document.documentElement.dataset.nosp){sp.remove();appBar(document.documentElement.dataset.skin||'dark');return}const done=()=>{if(sp.classList.contains('out'))return;appBar(document.documentElement.dataset.skin||'dark');sp.classList.add('out');setTimeout(()=>sp.remove(),500)};sp.onclick=done;const go=()=>{if(sp.classList.contains('go'))return;sp.classList.add('go');setTimeout(done,2300)};
+(function(){const sp=$('#sp');if(!sp)return;if(document.documentElement.dataset.nosp){sp.remove();appBar(document.documentElement.dataset.skin||'dark');return}const done=()=>{if(sp.classList.contains('out'))return;appBar(document.documentElement.dataset.skin||'dark');sp.classList.add('out');setTimeout(()=>sp.remove(),500)};sp.onclick=done;const go=()=>{if(sp.classList.contains('go'))return;sp.classList.add('go');setTimeout(done,2400)};
  if(document.documentElement.dataset.hub){window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data&&e.data.dz&&e.data.t==='show')go()});try{parent.postMessage({dz:1,t:'ready'},location.origin)}catch(e){}}else go()})();
 $('#build').textContent=BUILD;$('#ver').textContent='v'+VERSION;
 let devTaps=0,devT=0;
