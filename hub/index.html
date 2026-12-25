@@ -67,6 +67,17 @@ body{display:flex;flex-direction:column;height:100dvh}
 #start .sh svg{width:27px;height:27px}
 #sp{position:fixed;inset:0;z-index:80;background:#111113;overflow:hidden;transition:opacity .55s ease}
 #sp.out{opacity:0;pointer-events:none}
+#sp.wait,#sp.wait *{animation-play-state:paused!important}
+#gate{position:fixed;inset:0;z-index:95;background:#111113;display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .45s ease}
+#gate.out{opacity:0;pointer-events:none}
+#gate form{width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#gate input{width:100%;box-sizing:border-box;height:52px;border-radius:16px;border:1px solid #2c2a36;background:#1a1920;color:#f4f2fa;font:500 17px Manrope,-apple-system,system-ui,sans-serif;text-align:center;letter-spacing:.06em;outline:none}
+#gate input:focus{border-color:#7b5cf0}
+#gate button{width:100%;height:52px;border:0;border-radius:16px;background:#7b5cf0;color:#fff;font:600 16px Manrope,-apple-system,system-ui,sans-serif;cursor:pointer}
+#gate button:disabled{opacity:.6}
+#gate .ge{min-height:18px;color:#ff7a85;font:500 13.5px Manrope,-apple-system,system-ui,sans-serif;text-align:center}
+#gate.shake form{animation:gsh .4s}
+@keyframes gsh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 #sp .spi{position:absolute;inset:0;background:url(splash.webp?v=23) center 40%/cover no-repeat;animation:spz 2.8s cubic-bezier(.2,.7,.3,1) both}
 #sp i{position:absolute;bottom:-30px;left:var(--x);font:normal var(--s)/1 -apple-system,system-ui,sans-serif;color:#ff8cc0;opacity:0;text-shadow:0 2px 10px rgba(120,20,60,.35);animation:spu 2.3s ease-out var(--d) both}
 #sp .spb{position:absolute;inset:-40px;background:url(splash.webp?v=23) center/cover no-repeat;filter:blur(28px) brightness(.75);display:none}
@@ -86,6 +97,7 @@ body.st #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <button id="hrt" aria-label="Wyślij serduszko"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff8cc0" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.8 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg></button>
   <div id="tabs" role="tablist"></div>
 </nav>
+<div id="gate" hidden><form autocomplete="on"><input type="email" name="username" value="admin@abelosklep.pl" autocomplete="username" hidden><input id="gpw" type="password" name="password" placeholder="Kod dostępu" autocomplete="current-password" required><div class="ge" id="gerr"></div><button type="submit" id="gbt">Wejdź</button></form></div>
 <div id="sp" aria-hidden="true"><div class="spb"></div><div class="spi"></div><i style="--x:12%;--s:22px;--d:.35s">♥</i><i style="--x:30%;--s:16px;--d:.7s">♥</i><i style="--x:52%;--s:26px;--d:.5s">♥</i><i style="--x:70%;--s:18px;--d:.95s">♥</i><i style="--x:86%;--s:24px;--d:.6s">♥</i><i style="--x:42%;--s:14px;--d:1.15s">♥</i></div>
 <div id="start">
   <div class="col">
@@ -99,7 +111,7 @@ body.st #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="hov" hidden><div class="hcard"><div class="big">💜</div><b id="hovN"></b><p id="hovM"></p><small id="hovT"></small></div></div>
 <script>
-const VERSION='1.0',BUILD=24;
+const VERSION='1.0',BUILD=26;
 const GH=/github\.io$/.test(location.hostname),APK=/DziobekApp/.test(navigator.userAgent)&&!!window.DziobekApp;
 const APPS=[
   {id:'pracka',name:'Pracka',src:GH?'../?hub&v='+Date.now():'apps/pracka/index.html?hub',ac:'#7a5af0',
@@ -151,8 +163,22 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
  $('#sq').innerHTML=pick([`Co dzisiaj robimy, ${X}?`,`Jakie plany na dzisiaj, ${X}?`,`Hej ${X}, co robimy?`,`Jak tam, ${X}? Co robimy?`])}
 if(APK)try{DziobekApp.setBar('#121214',true)}catch(e){}
 // Intro z logo Dzióbka – jak w Prackce i Abelo (wyłącza je przełącznik „Animacja na starcie” w Prackce)
-{const sp=$('#sp');let off=false;try{off=localStorage.getItem('edukido-alt-splash')==='0'}catch(e){}
+function intro(){const sp=$('#sp');let off=false;try{off=localStorage.getItem('edukido-alt-splash')==='0'}catch(e){}
+ sp.classList.remove('wait');
  if(off)sp.remove();else{const done=()=>{if(!sp.isConnected||sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),600)};sp.addEventListener('click',done);setTimeout(done,2400)}}
+// Kod dostępu – ten sam co w Abelo (sprawdzany przez logowanie do Supabase Abelo); raz na urządzenie
+{const GK='dziobek-hub-ok',SBU='https://pyokyknwgcjvtmvhnfob.supabase.co',SBK='sb_publishable_AMdfJx5BEeRFHY_pZ1l3fw_QoHM1GJs',SBEMAIL='admin@abelosklep.pl';
+ let ok=false;try{ok=!!localStorage.getItem(GK)}catch(e){}
+ if(ok)intro();
+ else{const g=$('#gate'),f=g.querySelector('form'),pw=$('#gpw'),er=$('#gerr'),bt=$('#gbt');
+  $('#sp').classList.add('wait');g.hidden=false;setTimeout(()=>pw.focus(),300);
+  const bad=t=>{er.textContent=t;g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}};
+  f.onsubmit=async e=>{e.preventDefault();er.textContent='';const code=pw.value;if(!code)return;bt.disabled=true;bt.textContent='…';
+   try{const r=await fetch(SBU+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({email:SBEMAIL,password:code})});
+    if(r.ok){try{localStorage.setItem(GK,String(Date.now()))}catch(x){}pw.blur();g.classList.add('out');setTimeout(()=>g.remove(),450);intro();return}
+    bad(r.status===400?'Nieprawidłowy kod':(r.status===429?'Za dużo prób – spróbuj za chwilę':'Błąd logowania ('+r.status+')'))}
+   catch(x){bad('Brak połączenia z internetem')}
+   bt.disabled=false;bt.textContent='Wejdź';pw.select()};}}
 $('#start').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;$('#start').hidden=true;document.body.classList.remove('st');show(b.dataset.go)});
 
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),ms||2400)}
