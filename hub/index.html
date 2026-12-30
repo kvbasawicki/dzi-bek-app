@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--pg,#2a1a27);overflow:hidden;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;height:100%;background:var(--pg,#2b2148);overflow:hidden;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
 body{display:flex;flex-direction:column;height:100dvh}
 #top{height:env(safe-area-inset-top,0px);flex:none;background:var(--top,#121214);transition:background .2s}
 #apps{position:relative;flex:1;min-height:0;background:var(--top,#121214)}
@@ -48,7 +48,7 @@ body{display:flex;flex-direction:column;height:100dvh}
 .hcard p{margin:0;font-size:17px;opacity:.95}
 .hcard small{font-size:12px;opacity:.7;margin-top:2px}
 @keyframes hpop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:scale(1)}}
-#start{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 75% at 50% 0%,#40263a 0%,#21151f 55%,#150f17 100%);display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top,0px) max(28px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 22px) max(28px,env(safe-area-inset-left))}
+#start{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 75% at 50% 0%,#3d2b66 0%,#211a3a 55%,#14111d 100%);display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top,0px) max(28px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom,0px) + 22px) max(28px,env(safe-area-inset-left))}
 #start[hidden]{display:none}
 #start .col{width:100%;max-width:330px;margin:auto 0;animation:sq .7s ease-out both}
 #start .q{margin:0 0 26px;color:#fbf3ee;font:400 26px/1.18 'Instrument Serif',Georgia,serif}
@@ -71,7 +71,7 @@ body{display:flex;flex-direction:column;height:100dvh}
 #start .sh{flex:none;width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:none;display:grid;place-items:center;cursor:pointer;padding:0;animation:sq .7s .15s ease-out both}
 #start .sh:active{transform:scale(.92)}
 #start .sh svg{width:27px;height:27px}
-#sp{position:fixed;inset:0;z-index:80;background:#1d1420;overflow:hidden;transition:opacity .55s ease}
+#sp{position:fixed;inset:0;z-index:80;background:#1b1630;overflow:hidden;transition:opacity .55s ease}
 #sp.out{opacity:0;pointer-events:none}
 #sp.wait,#sp.wait *{animation-play-state:paused!important}
 #gate{position:fixed;inset:0;z-index:95;background:#111113;display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .45s ease}
@@ -119,7 +119,7 @@ body.st #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="hov" hidden><div class="hcard"><div class="big">💜</div><b id="hovN"></b><p id="hovM"></p><small id="hovT"></small></div></div>
 <script>
-const VERSION='3.0',BUILD=35;
+const VERSION='3.0',BUILD=36;
 const GH=/github\.io$/.test(location.hostname),APK=/DziobekApp/.test(navigator.userAgent)&&!!window.DziobekApp;
 const APPS=[
   {id:'pracka',name:'Pracka',src:GH?'../?hub&v='+Date.now():'apps/pracka/index.html?hub',ac:'#7a5af0',
