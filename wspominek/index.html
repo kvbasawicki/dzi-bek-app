@@ -34,6 +34,17 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .hl{display:flex;align-items:center;gap:12px}.hl .logo{width:46px;height:46px;border-radius:14px;flex:none;box-shadow:0 4px 14px rgba(60,110,240,.3)}
 .wrap{max-width:760px;margin:0 auto;padding-left:calc(18px + var(--sl));padding-right:calc(18px + var(--sr))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tg.dis{opacity:.45;pointer-events:none}
+.wpc{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.wpb{width:min(360px,100%);background:var(--s1,var(--card,#1c1c22));color:var(--ink,#eee);border:1px solid var(--line,rgba(255,255,255,.1));border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);font-family:inherit}
+.wpb h3{margin:0 0 8px;font-size:19px;color:#e5566b}
+.wpb p{margin:0 0 10px;font-size:14px;line-height:1.45;color:var(--mut,#999)}
+.wpb label{display:block;font-size:14px;margin:14px 0 6px;color:var(--ink,#eee)}
+.wpb input{display:block;width:100%;box-sizing:border-box;margin-top:8px;height:48px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.15));background:var(--bg,#111);color:var(--ink,#eee);font:600 17px/1 inherit;font-family:inherit;padding:0 14px;letter-spacing:.08em;text-transform:uppercase}
+.wpa{display:flex;gap:10px;margin-top:16px}
+.wpa button{flex:1;height:48px;border-radius:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;border:1px solid var(--line,rgba(255,255,255,.15));background:transparent;color:var(--ink,#eee)}
+.wpa .wpy{background:#e5566b;border-color:#e5566b;color:#fff}
+.wpa .wpy:disabled{opacity:.35;cursor:default}
 </style>
 </head>
 <body>
@@ -247,7 +258,6 @@ header{position:fixed;z-index:10;top:0;left:0;right:0;padding-top:calc(var(--st)
     <p class="grp">Motyw</p>
     <div class="seg" role="group" aria-label="Motyw"><button data-th="dark">Ciemny</button><button data-th="light">Jasny</button></div>
     <div class="tg"><span>Wibracje</span><button class="sw" role="switch" id="swVib" aria-label="Wibracje"></button></div>
-    <div class="tg"><span>Animacja startowa</span><button class="sw" role="switch" id="swSpl" aria-label="Animacja startowa"></button></div>
   </div></div>
   <div class="ac" id="acDev" hidden><button class="ah" aria-expanded="false">Developer Tools<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="acb" id="devBody"><div class="dl">
     <button class="mi" id="dConn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Połącz synchronizację</button>
@@ -258,6 +268,14 @@ header{position:fixed;z-index:10;top:0;left:0;right:0;padding-top:calc(var(--st)
     <button class="mi" id="dExp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Eksport JSON</button>
     <button class="mi" id="dImp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Import JSON</button>
     <input type="file" id="impF" accept="application/json,.json" hidden>
+  </div>
+  <p class="grp" style="margin-top:16px">Animacje</p>
+  <div class="dl">
+    <div class="tg"><span>Animacja startowa</span><button class="sw" role="switch" id="swSpl" aria-label="Animacja startowa"></button></div>
+    <div class="tg"><span>Animacja huba</span><button class="sw" role="switch" id="swHub" aria-label="Animacja huba"></button></div>
+    <div class="tg"><span>Wyłącz wszystkie animacje</span><button class="sw" role="switch" id="swAll" aria-label="Wyłącz wszystkie animacje"></button></div>
+  </div>
+  <div class="dl" style="margin-top:16px">
     <button class="mi red" id="dWipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Usuń wszystkie dane</button>
   </div></div></div>
   <div class="foot" id="foot"><b>Wspominek</b><br><span id="ver"></span><br><span class="st" id="st"><i></i><span id="stT"></span></span></div>
@@ -314,13 +332,15 @@ header{position:fixed;z-index:10;top:0;left:0;right:0;padding-top:calc(var(--st)
 :root[data-theme=light] #toast button{color:#C9B6FF}
 #toastT{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#toast button{flex:none}
 #toast:not(.act){padding-right:16px}#toast:not(.act) button{display:none}
+#foot,#foot *{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important;font-size:13px!important;line-height:1.55!important;font-weight:400!important;letter-spacing:0!important}
+#foot b{font-weight:600!important;font-family:inherit!important;font-size:13px!important}
 </style>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB">Cofnij</button></div>
 
 <script>
 {
 /* ================= CONFIG ================= */
-const VERSION='1.0', BUILD=12;
+const VERSION='2.0', BUILD=18;
 const P='wsp-';
 const OWNER='kvbasawicki', REPO='dzi-bek-app', BRANCH='main';
 const DATA_PATH='data/wsp-data.json', KEY_PATH='data/wsp-key.json';
@@ -348,7 +368,7 @@ $$('[data-th]').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
 
 /* ================= SPLASH ================= */
 {const spl=$('#splash');const hide=()=>{spl.classList.add('out');setTimeout(()=>spl.remove(),500)};
- if(local.splash===false)spl.remove();else{spl.onclick=hide;setTimeout(hide,2400)}}
+ if(local.splash===false||localStorage.getItem('dziobek-anim-off')==='1')spl.remove();else{spl.onclick=hide;setTimeout(hide,2400)}}
 
 /* ================= DATA ================= */
 // kolekcja: {id:{id,x (treść),k (kto),w (kiedy),c,del,t:{…}}}
@@ -481,6 +501,9 @@ $('#menuBtn2').onclick=()=>close($('#menu'));
 document.querySelectorAll('#menu .ah').forEach(h=>h.onclick=()=>{const ac=h.parentElement,v=!ac.classList.contains('open');menuReset.c=1;document.querySelectorAll('#menu .ac').forEach(a=>{a.classList.remove('open');a.querySelector('.ah').setAttribute('aria-expanded','false')});if(v){ac.classList.add('open');h.setAttribute('aria-expanded','true');if(ac.id==='acDev')$('#updT').hidden=true}});
 {let n=0,last=0;$('#menu').addEventListener('pointerdown',()=>{const t=now();n=(t-last<1500)?n+1:1;last=t;if(n>=3&&$('#acDev').hidden){$('#acDev').hidden=false;n=0;buzz()}})}
 $('#ver').textContent='Wersja '+VERSION+' · build '+BUILD;
+{const g=k=>{try{return localStorage.getItem(k)}catch(x){return null}},st=(k,v)=>{try{localStorage.setItem(k,v)}catch(x){}},eA=$('#swAll'),eH=$('#swHub'),eS=$('#swSpl');
+ const upd=()=>{const off=g('dziobek-anim-off')==='1';eA.setAttribute('aria-checked',off);eH.setAttribute('aria-checked',g('dziobek-hub-splash')!=='0');[eH,eS].forEach(e=>e.closest('.tg').classList.toggle('dis',off))};
+ eH.onclick=()=>{st('dziobek-hub-splash',g('dziobek-hub-splash')==='0'?'1':'0');upd()};eA.onclick=()=>{st('dziobek-anim-off',g('dziobek-anim-off')==='1'?'0':'1');upd()};upd()}
 function sw(el,key){const set=v=>{local[key]=v;ls.set('local',local);el.setAttribute('aria-checked',v)};set(local[key]!==false);el.onclick=()=>set(!(local[key]!==false))}
 sw($('#swVib'),'vib');sw($('#swSpl'),'splash');
 $('#dSync').onclick=()=>{Sync.now(true)};
@@ -504,8 +527,11 @@ $('#impF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
     const before=alive().length;mem=mergeColl(mem,inc);saveLocal();render();Object.keys(inc).forEach(id=>Sync.changed(id));
     toast('Zaimportowano · '+(alive().length-before)+' nowych')}catch(err){toast('Zły plik')}};
 let wipeArm=0;
-$('#dWipe').onclick=()=>{if(now()-wipeArm>4000){wipeArm=now();toast('Stuknij jeszcze raz, by usunąć wszystko');return}
-  wipeArm=0;const t=now();for(const id in mem){if(!mem[id].del)upsert(id,{del:t})}close($('#menu'));toast('Usunięto wszystkie wspomnienia')};
+function wipeConfirm(info,go){const o=document.createElement('div');o.className='wpc';o.innerHTML='<div class="wpb" role="alertdialog" aria-modal="true"><h3>Usunąć wszystkie dane?</h3><p></p><p>Tego nie da się cofnąć – zmiana trafi też na drugi telefon. Jeśli chcesz, najpierw zrób Eksport JSON.</p><label>Wpisz <b>USUŃ</b>, aby potwierdzić<input autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done"></label><div class="wpa"><button type="button" class="wpn">Anuluj</button><button type="button" class="wpy" disabled>Usuń wszystko</button></div></div>';
+ o.querySelector('p').textContent=info;document.body.appendChild(o);const i=o.querySelector('input'),y=o.querySelector('.wpy'),cl=()=>o.remove();
+ i.oninput=()=>{y.disabled=!/^usu[nń]$/i.test(i.value.trim())};o.querySelector('.wpn').onclick=cl;o.addEventListener('click',e=>{if(e.target===o)cl()});
+ y.onclick=()=>{if(y.disabled)return;cl();go()};setTimeout(()=>i.focus(),60)}
+$('#dWipe').onclick=()=>{const n=Object.values(mem).filter(x=>!x.del).length;close($('#menu'));wipeConfirm('Wspominki: '+n+'.',()=>{const t=now();for(const id in mem){if(!mem[id].del)upsert(id,{del:t})}toast('Usunięto wszystkie wspomnienia')})};
 
 /* ================= CRYPTO ================= */
 const te=new TextEncoder(),td=new TextDecoder();

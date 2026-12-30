@@ -71,6 +71,7 @@ body{display:flex;flex-direction:column;height:100dvh}
 #start .sh{flex:none;width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:none;display:grid;place-items:center;cursor:pointer;padding:0;animation:sq .7s .15s ease-out both}
 #start .sh:active{transform:scale(.92)}
 #start .sh svg{width:27px;height:27px}
+#start .love{margin:10px 0 0;font-size:11px;letter-spacing:.3px;color:rgba(255,255,255,.55);animation:sq .7s .25s ease-out both}
 #sp{position:fixed;inset:0;z-index:80;background:#1b1630;overflow:hidden;transition:opacity .55s ease}
 #sp.out{opacity:0;pointer-events:none}
 #sp.wait,#sp.wait *{animation-play-state:paused!important}
@@ -115,11 +116,12 @@ body.st #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     <button class="tl" data-go="wsp"><img src="ic-wspominek.webp?v=3" alt=""><span><strong>Wspominek</strong></span><b>›</b></button>
   </div>
   <button class="sh" aria-label="Wyślij serduszko"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff8cc0" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.8 4.4 7.2C19.5 16.4 12 21 12 21z"/></svg></button>
+  <p class="love">by Kotek with love 4 Dzióbek</p>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="hov" hidden><div class="hcard"><div class="big">💜</div><b id="hovN"></b><p id="hovM"></p><small id="hovT"></small></div></div>
 <script>
-const VERSION='3.0',BUILD=36;
+const VERSION='3.0',BUILD=40;
 const GH=/github\.io$/.test(location.hostname),APK=/DziobekApp/.test(navigator.userAgent)&&!!window.DziobekApp;
 const APPS=[
   {id:'pracka',name:'Pracka',src:GH?'../?hub&v='+Date.now():'apps/pracka/index.html?hub',ac:'#7a5af0',
@@ -174,7 +176,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
  $('#sq').innerHTML=pick([`Co dzisiaj robimy, ${X}?`,`Jakie plany na dzisiaj, ${X}?`,`Hej ${X}, co robimy?`,`Jak tam, ${X}? Co robimy?`])}
 if(APK)try{DziobekApp.setBar('#121214',true)}catch(e){}
 // Intro z logo Dzióbka – jak w Prackce i Abelo (wyłącza je przełącznik „Animacja na starcie” w Prackce)
-function intro(){const sp=$('#sp');let off=false;try{off=localStorage.getItem('edukido-alt-splash')==='0'}catch(e){}
+function intro(){const sp=$('#sp');let off=false;try{let v=localStorage.getItem('dziobek-hub-splash');if(v===null&&localStorage.getItem('edukido-alt-splash')==='0'){v='0';localStorage.setItem('dziobek-hub-splash','0')}off=v==='0'||localStorage.getItem('dziobek-anim-off')==='1'}catch(e){}
  sp.classList.remove('wait');
  if(off)sp.remove();else{const done=()=>{if(!sp.isConnected||sp.classList.contains('out'))return;sp.classList.add('out');setTimeout(()=>sp.remove(),600)};sp.addEventListener('click',done);setTimeout(done,2400)}}
 // Kod dostępu – ten sam co w Abelo (sprawdzany przez logowanie do Supabase Abelo); raz na urządzenie
@@ -254,7 +256,7 @@ window.__hubBack=()=>{if(!$('#hov').hidden){$('#hov').hidden=true;return 1}
   try{const w=frames[cur]&&frames[cur].contentWindow,d=w&&w.document;
     if(cur==='pracka'&&d){if(d.querySelector('#ov.open,#drawer.open')){d.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));return 1}const b=d.querySelector('.back .lnk');if(b){b.click();return 1}}
     if(cur==='abelo'&&d){const o=d.querySelectorAll('.ov');if(o.length){o[o.length-1].remove();return 1}const b=d.getElementById('bk');if(b&&b.style.display!=='none'){b.click();return 1}}
-    if(cur==='slownik'&&w&&w.__back&&w.__back())return 1}catch(e){}
+    if((cur==='slownik'||cur==='wsp')&&w&&w.__back&&w.__back())return 1}catch(e){}
   if(cur!=='pracka'){show('pracka');return 1}return 0};
 </script>
 </body>
