@@ -160,7 +160,7 @@ header{position:fixed;z-index:10;top:0;left:0;right:0;padding-top:calc(var(--st)
 .none{text-align:center;color:var(--mut);padding:40px 0}
 #full{position:fixed;inset:0;z-index:45;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;opacity:0;visibility:hidden;transform:scale(.94) translateY(20px);transition:opacity .4s ease,transform .45s cubic-bezier(.2,.8,.2,1),visibility .4s}
 #full.on{opacity:1;visibility:visible;transform:none}
-#full.ro{cursor:pointer}#full.ro .fbar .ib{visibility:hidden}
+#full{cursor:pointer}#full button{cursor:pointer}#full.ro .fbar .ib{visibility:hidden}
 .fbar{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;padding:calc(var(--st) + 10px) calc(14px + var(--sr)) 0 0;background:linear-gradient(var(--bg) 60%,transparent)}
 .fin{max-width:600px;margin:0 auto;padding:10px calc(28px + var(--sr)) calc(var(--sb) + 40px) calc(28px + var(--sl))}
 #vMem .qt{font-size:clamp(28px,8vw,40px)}
@@ -320,7 +320,7 @@ header{position:fixed;z-index:10;top:0;left:0;right:0;padding-top:calc(var(--st)
 <script>
 {
 /* ================= CONFIG ================= */
-const VERSION='1.0', BUILD=10;
+const VERSION='1.0', BUILD=12;
 const P='wsp-';
 const OWNER='kvbasawicki', REPO='dzi-bek-app', BRANCH='main';
 const DATA_PATH='data/wsp-data.json', KEY_PATH='data/wsp-key.json';
@@ -377,8 +377,9 @@ const fmtD=t=>new Date(t).toLocaleDateString('pl-PL',{day:'numeric',month:'long'
 
 /* ================= SCENA (losowanie) ================= */
 let cur=ls.get('cur',null);
+const who=k=>k==='Oboje'?'Kotek i Dzióbek':k;
 function memHTML(d,stage){const n=(d.x||'').length;
-  return (stage?'<div class="fl">':'')+'<div class="qm" aria-hidden="true">&ldquo;</div><p class="qt'+(n>260?' xl':n>140?' long':'')+'">'+esc(d.x)+'</p>'+(d.k?'<div class="qw">— '+esc(d.k)+'</div>':'')+(d.w?'<div class="qd">'+esc(d.w)+'</div>':'')+(stage?'</div>':'')}
+  return (stage?'<div class="fl">':'')+'<div class="qm" aria-hidden="true">&ldquo;</div><p class="qt'+(n>260?' xl':n>140?' long':'')+'">'+esc(d.x)+'</p>'+(d.k?'<div class="qw">— '+esc(who(d.k))+'</div>':'')+(d.w?'<div class="qd">'+esc(d.w)+'</div>':'')+(stage?'</div>':'')}
 function pick(){const all=alive();if(!all.length)return null;if(all.length===1)return all[0].id;
   let bag=ls.get('bag',[]).filter(id=>mem[id]&&!mem[id].del);
   if(!bag.length){bag=all.map(d=>d.id).filter(id=>id!==cur);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
@@ -409,7 +410,14 @@ function render(){paint()}
 /* ================= OVERLAYS ================= */
 const stack=[];
 function open(el){if(!stack.includes(el)){stack.push(el)};el.classList.add('on');$('#scrim').classList.add('on')}
-function close(el){const _el=el||stack[stack.length-1];if(_el&&_el.id==='full'&&shown){clearTimeout(backT);shown=false;busy=false;const m=$('#mem');m.classList.remove('out','pre','reveal');m.innerHTML=ORB;$('#hint').classList.add('gone')}el=el||stack[stack.length-1];if(!el)return false;el.classList.remove('on');stack.splice(stack.indexOf(el),1);if(!stack.length)$('#scrim').classList.remove('on');if(el.id==='menu')menuReset();document.activeElement&&document.activeElement.blur&&document.activeElement.blur();return true}
+let fromList=false,editRet=null,quiet=false;
+const qclose=el=>{quiet=true;close(el);quiet=false};
+function close(el){el=el||stack[stack.length-1];if(!el)return false;const r=_close(el);
+  if(!quiet){if(el.id==='full'&&fromList){fromList=false;setTimeout(()=>{renderAll();open($('#shAll'))},280)}
+    else if(el.id==='shEdit'&&editRet){const id=editRet;editRet=null;setTimeout(()=>{if(mem[id]&&!mem[id].del)openView(id,1);else if(fromList){fromList=false;renderAll();open($('#shAll'))}},280)}
+    else if(el.id==='shAll')fromList=false}
+  return r}
+function _close(el){const _el=el||stack[stack.length-1];if(_el&&_el.id==='full'&&shown){clearTimeout(backT);shown=false;busy=false;const m=$('#mem');m.classList.remove('out','pre','reveal');m.innerHTML=ORB;$('#hint').classList.add('gone')}el=el||stack[stack.length-1];if(!el)return false;el.classList.remove('on');stack.splice(stack.indexOf(el),1);if(!stack.length)$('#scrim').classList.remove('on');if(el.id==='menu')menuReset();document.activeElement&&document.activeElement.blur&&document.activeElement.blur();return true}
 $('#scrim').onclick=()=>close();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b)close(b.closest('.sheet,#menu,#full'))});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
@@ -445,19 +453,19 @@ $('#edF').onsubmit=e=>{e.preventDefault();
   if(!editId){cur=id;ls.set('cur',cur);shown=true;paint();$('#hint').classList.add('gone');BACK();toast('Dodano wspomnienie')}
   else{if($('#shAll').classList.contains('on'))renderAll();if($('#full').classList.contains('on'))fillView(editId);if(cur===editId&&shown)$('#mem').innerHTML=memHTML(mem[cur],1);if(shown&&!$('#full').classList.contains('on'))BACK();toast('Zapisano')}};
 function fillView(id){const d=mem[id];if(!d)return;$('#vMem').innerHTML=memHTML(d);$('#vB').textContent=d.b||'';$('#vBack').hidden=!d.b;$('#vMeta').textContent='Dodane '+fmtD(d.c)}
-function openView(id,edit){viewId=id;fillView(id);$('#vAct').hidden=!edit;$('#full').classList.toggle('ro',!edit);$('#full').scrollTop=0;open($('#full'));clearTimeout(backT)}
-$('#vEdit').onclick=()=>{openEdit(viewId)};
-$('#full').addEventListener('click',e=>{if($('#full').classList.contains('ro'))close($('#full'))});
+function openView(id,edit){if(edit&&$('#shAll').classList.contains('on')){qclose($('#shAll'));fromList=true}viewId=id;fillView(id);$('#vAct').hidden=!edit;$('#full').classList.toggle('ro',!edit);$('#full').scrollTop=0;open($('#full'));clearTimeout(backT)}
+$('#vEdit').onclick=()=>{const id=viewId;editRet=id;qclose($('#full'));setTimeout(()=>openEdit(id),280)};
+$('#full').addEventListener('click',e=>{if(e.target.closest('button'))return;if($('#full').classList.contains('ro'))close($('#full'));else{fromList=false;close($('#full'))}});
 let delArm=0;
-$('#vDel').onclick=()=>{if(now()-delArm>3500){delArm=now();$('#vDel').textContent='Na pewno usunąć?';setTimeout(()=>{$('#vDel').textContent='Usuń'},3500);return}delArm=0;$('#vDel').textContent='Usuń';const id=viewId;upsert(id,{del:now()});close($('#full'));buzz();if($('#shAll').classList.contains('on'))renderAll();
+$('#vDel').onclick=()=>{if(now()-delArm>3500){delArm=now();$('#vDel').textContent='Na pewno usunąć?';setTimeout(()=>{$('#vDel').textContent='Usuń'},3500);return}delArm=0;$('#vDel').textContent='Usuń';const id=viewId;upsert(id,{del:now()});close($('#full'));buzz();
   toast('Usunięto wspomnienie',()=>{upsert(id,{del:0});if($('#shAll').classList.contains('on'))renderAll()})};
 /* ---- lista ---- */
 function renderAll(){const q=fold($('#srch').value.trim());
   let list=alive().sort((a,b)=>(b.c||0)-(a.c||0));
-  if(q)list=list.filter(d=>fold(d.x).includes(q)||fold(d.k).includes(q)||fold(d.w).includes(q));
-  $('#allList').innerHTML=list.length?list.map(d=>'<button class="card" data-id="'+esc(d.id)+'"><p>'+esc(d.x)+'</p><small>'+(d.k?'<b>'+esc(d.k)+'</b>':'')+(d.k&&d.w?' · ':'')+esc(d.w||'')+'</small></button>').join(''):'<div class="none">'+(q?'Nic nie znaleziono':'Jeszcze pusto')+'</div>'}
+  if(q)list=list.filter(d=>fold(d.x).includes(q)||fold(who(d.k)).includes(q)||fold(d.w).includes(q));
+  $('#allList').innerHTML=list.length?list.map(d=>'<button class="card" data-id="'+esc(d.id)+'"><p>'+esc(d.x)+'</p><small>'+(d.k?'<b>'+esc(who(d.k))+'</b>':'')+(d.k&&d.w?' · ':'')+esc(d.w||'')+'</small></button>').join(''):'<div class="none">'+(q?'Nic nie znaleziono':'Jeszcze pusto')+'</div>'}
 $('#srch').addEventListener('input',renderAll);
-$('#allList').onclick=e=>{const c=e.target.closest('.card');if(c)openView(c.dataset.id,1)};
+$('#allList').onclick=e=>{const c=e.target.closest('.card');if(!c)return;qclose($('#shAll'));fromList=true;const id=c.dataset.id;setTimeout(()=>openView(id,1),220)};
 $('#mAll').innerHTML=$('#mAll').innerHTML.replace('Wszystkie wspomnienia','Wszystkie wspominki');
 $('#mAll').onclick=()=>{close($('#menu'));$('#srch').value='';renderAll();setTimeout(()=>open($('#shAll')),120)};
 
